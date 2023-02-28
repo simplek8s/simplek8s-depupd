@@ -21,3 +21,6 @@
 # Go workspace file
 go.work
 
+
+# Output of build process
+/build/

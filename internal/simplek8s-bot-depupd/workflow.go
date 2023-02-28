@@ -1,0 +1,136 @@
+package simplek8sbotdepupd
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/config"
+	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/object"
+	"github.com/go-git/go-git/v5/plumbing/transport"
+	"github.com/go-git/go-git/v5/plumbing/transport/http"
+	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+)
+
+func update(
+	workdir string,
+	gitUrl string,
+	gitBranch string,
+	gitUsername string,
+	gitSshPrivateFilename string,
+	gitPassword string,
+	gitNewBranchPrefix string,
+	gitCommitMessage string,
+	gitAuthorName string,
+	gitAuthorEmail string,
+) {
+	// Create workdir
+	err := os.MkdirAll(workdir, 0644)
+	common.CheckIfError(err)
+
+	var repository *git.Repository
+
+	// If repossitory does not exists, clone it
+	if !common.CheckFileExists(filepath.Join(workdir, ".git")) {
+
+		// Create `auth` by args
+		var auth transport.AuthMethod
+		if gitSshPrivateFilename != "" && common.CheckFileExists(gitSshPrivateFilename) {
+			auth, err = ssh.NewPublicKeysFromFile(gitUsername, gitSshPrivateFilename, gitPassword)
+			common.CheckIfError(err)
+		} else {
+			auth = &http.BasicAuth{
+				Username: gitUsername,
+				Password: gitPassword,
+			}
+		}
+
+		// Clone repository
+		repository, err = git.PlainClone(
+			workdir,
+			false,
+			&git.CloneOptions{
+				URL:               gitUrl,
+				RecurseSubmodules: git.DefaultSubmoduleRecursionDepth,
+				Depth:             1,
+				ReferenceName:     plumbing.NewBranchReferenceName(gitBranch),
+				SingleBranch:      false,
+				Auth:              auth,
+			},
+		)
+		common.CheckIfError(err)
+	}
+
+	// Open repository
+	if repository == nil {
+		repository, err = git.PlainOpen(workdir)
+		common.CheckIfError(err)
+	}
+
+	// Pull changes
+	worktree, err := repository.Worktree()
+	common.CheckIfError(err)
+	err = worktree.Pull(&git.PullOptions{RemoteName: git.DefaultRemoteName})
+	common.CheckIfError(err)
+
+	// For each dependency
+	for _, dependency := range Dependencies {
+		// Fetch commited dependency version
+		commitedVersion, err := dependency.FetchVersion(workdir)
+		common.CheckIfError(err)
+
+		// Fetch latest online dependency version
+		latestVersion, err := dependency.FetchLatestVersion()
+
+		//TODO Continue if latest online dependency version is not newest than commited
+		if commitedVersion < latestVersion {
+			continue
+		}
+
+		// Create a new branch
+		// Exit if new branch already exists
+		newBranchName := gitNewBranchPrefix + dependency.Name()
+		err = repository.CreateBranch(&config.Branch{
+			Name: newBranchName,
+		})
+		common.CheckIfError(err)
+
+		// Set new dependency version
+		err = dependency.SetVersion(workdir, latestVersion)
+		common.CheckIfError(err)
+
+		//TODO Commit changes
+		for _, file := range dependency.Files() {
+			_, err = worktree.Add(file)
+			common.CheckIfError(err)
+		}
+		commitMessage := fmt.Sprintf(gitCommitMessage, dependency.Name(), latestVersion)
+		opts := &git.CommitOptions{
+			Author: &object.Signature{
+				Name:  gitAuthorName,
+				Email: gitAuthorEmail,
+				When:  time.Now(),
+			},
+		}
+		//TODO
+		//if gitSignKey != nil {
+		//	opts.SignKey = nil
+		//}
+		objHash, err := worktree.Commit(commitMessage, opts)
+		common.CheckIfError(err)
+		_, err = repository.CommitObject(objHash)
+		common.CheckIfError(err)
+
+		// Push to remote repository
+		err = repository.Push(&git.PushOptions{
+			RemoteName: git.DefaultRemoteName,
+		})
+		common.CheckIfError(err)
+
+		//TODO Create the Pull Request
+	}
+}
