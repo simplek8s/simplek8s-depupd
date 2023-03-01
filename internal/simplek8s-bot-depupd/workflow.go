@@ -13,6 +13,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	"github.com/hashicorp/go-version"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
@@ -86,8 +87,12 @@ func update(
 		// Fetch latest online dependency version
 		latestVersion, err := dependency.FetchLatestVersion()
 
-		//TODO Continue if latest online dependency version is not newest than commited
-		if commitedVersion < latestVersion {
+		// Continue if latest online dependency version is not newest than commited
+		oldVersion, err := version.NewVersion(commitedVersion)
+		common.CheckIfError(err)
+		newVersion, err := version.NewVersion(latestVersion)
+		common.CheckIfError(err)
+		if newVersion.LessThanOrEqual(oldVersion) {
 			continue
 		}
 
