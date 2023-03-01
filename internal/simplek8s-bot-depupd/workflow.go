@@ -37,7 +37,6 @@ func update(
 
 	// If repossitory does not exists, clone it
 	if !common.CheckFileExists(filepath.Join(workdir, ".git")) {
-
 		// Create `auth` by args
 		var auth transport.AuthMethod
 		if gitSshPrivateFilename != "" && common.CheckFileExists(gitSshPrivateFilename) {
@@ -64,17 +63,25 @@ func update(
 			},
 		)
 		common.CheckIfError(err)
+	} else {
+		// Open repository
+		if repository == nil {
+			repository, err = git.PlainOpen(workdir)
+			common.CheckIfError(err)
+		}
 	}
 
-	// Open repository
-	if repository == nil {
-		repository, err = git.PlainOpen(workdir)
-		common.CheckIfError(err)
-	}
-
-	// Pull changes
+	// Open worktree
 	worktree, err := repository.Worktree()
 	common.CheckIfError(err)
+
+	// Checkout default branch
+	err = worktree.Checkout(&git.CheckoutOptions{
+		Branch: plumbing.ReferenceName(gitBranch),
+	})
+	common.CheckIfError(err)
+
+	// Pull changes
 	err = worktree.Pull(&git.PullOptions{RemoteName: git.DefaultRemoteName})
 	common.CheckIfError(err)
 
