@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
@@ -17,6 +18,26 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
+func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.Entity {
+	if keyringFilename != "" && common.CheckFileExists(keyringFilename) {
+		f, err := os.OpenFile(keyringFilename, os.O_RDONLY, 0644)
+		common.CheckIfError(err)
+
+		el, err := openpgp.ReadArmoredKeyRing(f)
+		common.CheckIfError(err)
+
+		if len(el) > 0 {
+			key := el[0]
+			if keyringPassphrase != "" {
+				err := key.PrivateKey.Decrypt([]byte(keyringPassphrase))
+				common.CheckIfError(err)
+			}
+			return key
+		}
+	}
+	return nil
+}
+
 func update(
 	workdir string,
 	gitUrl string,
@@ -26,6 +47,8 @@ func update(
 	gitPassword string,
 	gitNewBranchPrefix string,
 	gitCommitMessage string,
+	gitKeyringFilename string,
+	gitKeyringPassphrase string,
 	gitAuthorName string,
 	gitAuthorEmail string,
 ) {
@@ -115,7 +138,7 @@ func update(
 		err = dependency.SetVersion(workdir, latestVersion)
 		common.CheckIfError(err)
 
-		//TODO Commit changes
+		// Commit changes
 		for _, file := range dependency.Files() {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
@@ -128,10 +151,11 @@ func update(
 				When:  time.Now(),
 			},
 		}
-		//TODO
-		//if gitSignKey != nil {
-		//	opts.SignKey = nil
-		//}
+		// Sign commit
+		signKey := commitSignKey(gitKeyringFilename, gitKeyringPassphrase)
+		if signKey != nil {
+			opts.SignKey = signKey
+		}
 		objHash, err := worktree.Commit(commitMessage, opts)
 		common.CheckIfError(err)
 		_, err = repository.CommitObject(objHash)

@@ -1,6 +1,8 @@
 package main
 
-import "github.com/urfave/cli/v2"
+import (
+	"github.com/urfave/cli/v2"
+)
 
 var flags = []cli.Flag{
 	&cli.StringFlag{
@@ -9,7 +11,7 @@ var flags = []cli.Flag{
 	},
 	&cli.StringFlag{
 		Name:        "git-username",
-		DefaultText: "depupd",
+		DefaultText: "bot.depupd",
 	},
 	&cli.StringFlag{
 		Name: "git-password",
@@ -23,11 +25,17 @@ var flags = []cli.Flag{
 	},
 	&cli.StringFlag{
 		Name:        "git-author-email",
-		DefaultText: "salvador.joseluis+bot-depdup@gmail.com",
+		DefaultText: "salvador.joseluis+bot.depdup@gmail.com",
 	},
 	&cli.StringFlag{
 		Name:        "git-commit-message",
 		DefaultText: "rootfs: upgrade %s to %s",
+	},
+	&cli.StringFlag{
+		Name: "git-keyring-filename",
+	},
+	&cli.StringFlag{
+		Name: "git-keyring-passphrase",
 	},
 	&cli.StringFlag{
 		Name: "git-url",
@@ -48,7 +56,7 @@ var flags = []cli.Flag{
 	},
 	&cli.StringFlag{
 		Name:        "pullrequest-username",
-		DefaultText: "depupd",
+		DefaultText: "bot.depupd",
 	},
 	&cli.StringFlag{
 		Name: "pullrequest-password",
