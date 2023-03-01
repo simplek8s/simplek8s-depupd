@@ -38,10 +38,10 @@ func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.En
 	return nil
 }
 
-func update(
+func Update(
 	workdir string,
 	gitUrl string,
-	gitBranch string,
+	gitBranchFrom string,
 	gitUsername string,
 	gitSshPrivateFilename string,
 	gitPassword string,
@@ -80,7 +80,7 @@ func update(
 				URL:               gitUrl,
 				RecurseSubmodules: git.DefaultSubmoduleRecursionDepth,
 				Depth:             1,
-				ReferenceName:     plumbing.NewBranchReferenceName(gitBranch),
+				ReferenceName:     plumbing.NewBranchReferenceName(gitBranchFrom),
 				SingleBranch:      false,
 				Auth:              auth,
 			},
@@ -100,7 +100,7 @@ func update(
 
 	// Checkout default branch
 	err = worktree.Checkout(&git.CheckoutOptions{
-		Branch: plumbing.ReferenceName(gitBranch),
+		Branch: plumbing.ReferenceName(gitBranchFrom),
 	})
 	common.CheckIfError(err)
 
@@ -111,7 +111,7 @@ func update(
 	// For each dependency
 	for _, dependency := range Dependencies {
 		// Fetch commited dependency version
-		commitedVersion, err := dependency.FetchVersion(workdir)
+		commitedVersion, err := dependency.FetchCommitedVersion(workdir)
 		common.CheckIfError(err)
 
 		// Fetch latest online dependency version
