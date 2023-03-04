@@ -1,9 +1,13 @@
 package dependency
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
@@ -17,7 +21,22 @@ func (d *DependencyKubecmd) Name() string {
 }
 
 func (d *DependencyKubecmd) FetchCommitedVersion(workdir string) (string, error) {
-	panic("not implemented") // TODO: Implement
+	filename := filepath.Join(workdir, d.Files()[0])
+	file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
+	common.CheckIfError(err)
+	defer file.Close()
+
+	rVersion := regexp.MustCompile(`^INSTALL_KUBERNETES_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+	s := bufio.NewScanner(file)
+	for s.Scan() {
+		line := s.Text()
+		match := rVersion.FindStringSubmatch(line)
+		if len(match) != len(rVersion.SubexpNames()) {
+			continue
+		}
+		return match[rVersion.SubexpIndex("version")], nil
+	}
+	return "", fmt.Errorf("can not find version from %s using regexp %s", filename, rVersion)
 }
 
 type ReleaseMonitorinResponse struct {
