@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	simplek8sbotdepupd "github.com/jlsalvador/simplek8s-depupd/internal/simplek8s-bot-depupd"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/bot"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/urfave/cli/v2"
 )
@@ -16,7 +16,7 @@ func main() {
 		Usage: "Creates new pull requests when a dependency is updated.",
 		Flags: flags,
 		Action: func(cCtx *cli.Context) error {
-			simplek8sbotdepupd.Update(
+			bot.Update(
 				cCtx.String(flagWorkdir.Name),
 				cCtx.String(flagGitUrl.Name),
 				cCtx.String(flagGitBranchFrom.Name),

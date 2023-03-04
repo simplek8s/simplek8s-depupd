@@ -1,4 +1,4 @@
-package simplek8sbotdepupd
+package bot
 
 import (
 	"fmt"
@@ -15,6 +15,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/hashicorp/go-version"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
@@ -109,13 +110,14 @@ func Update(
 	common.CheckIfError(err)
 
 	// For each dependency
-	for _, dependency := range Dependencies {
+	for _, dependency := range dependency.Dependencies {
 		// Fetch commited dependency version
 		commitedVersion, err := dependency.FetchCommitedVersion(workdir)
 		common.CheckIfError(err)
 
 		// Fetch latest online dependency version
 		latestVersion, err := dependency.FetchLatestVersion()
+		common.CheckIfError(err)
 
 		// Continue if latest online dependency version is not newest than commited
 		oldVersion, err := version.NewVersion(commitedVersion)
