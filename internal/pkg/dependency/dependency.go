@@ -7,7 +7,3 @@ type Dependency interface {
 	SetVersion(workdir string, version string) error
 	Files() []string
 }
-
-var Dependencies = []Dependency{
-	&DependencyKubecmd{},
-}

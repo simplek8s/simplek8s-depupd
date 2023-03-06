@@ -1,4 +1,4 @@
-package dependency
+package kubecmd
 
 import (
 	"bufio"
@@ -9,11 +9,12 @@ import (
 	"path/filepath"
 	"regexp"
 
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
 type DependencyKubecmd struct {
-	Dependency
+	dependency.Dependency
 }
 
 func (d *DependencyKubecmd) Name() string {
