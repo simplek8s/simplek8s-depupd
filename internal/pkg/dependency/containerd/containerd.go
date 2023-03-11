@@ -1,7 +1,11 @@
 package containerd
 
 import (
+	"path/filepath"
+	"regexp"
+
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/github"
 )
 
@@ -13,12 +17,20 @@ func (d *DependencyContainerd) Name() string {
 	return "containerd"
 }
 
+var rVersion = regexp.MustCompile(`^INSTALL_CONTAINERD_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+
 func (d *DependencyContainerd) FetchCommitedVersion(workdir string) (string, error) {
-	panic("unimplemented")
+	filename := filepath.Join(workdir, d.Files()[0])
+	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
 func (d *DependencyContainerd) FetchLatestVersion() (string, error) {
-	return github.FetchGithubLatestTagName("containerd/containerd")
+	version, err := github.FetchGithubLatestTagName("containerd/containerd")
+	common.CheckIfError(err)
+	if string(version[0]) == "v" {
+		version = version[1:]
+	}
+	return version, nil
 }
 
 func (d *DependencyContainerd) SetVersion(workdir string, version string) error {
