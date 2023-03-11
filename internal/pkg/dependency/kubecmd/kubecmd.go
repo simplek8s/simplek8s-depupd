@@ -18,27 +18,14 @@ type DependencyKubecmd struct {
 }
 
 func (d *DependencyKubecmd) Name() string {
-	return "kubernetes"
+	return "k8s"
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_KUBERNETES_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
 func (d *DependencyKubecmd) FetchCommitedVersion(workdir string) (string, error) {
 	filename := filepath.Join(workdir, d.Files()[0])
-	file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-	common.CheckIfError(err)
-	defer file.Close()
-
-	s := bufio.NewScanner(file)
-	for s.Scan() {
-		line := s.Text()
-		match := rVersion.FindStringSubmatch(line)
-		if len(match) != len(rVersion.SubexpNames()) {
-			continue
-		}
-		return match[rVersion.SubexpIndex("version")], nil
-	}
-	return "", fmt.Errorf("can not find version from %s using regexp %s", filename, rVersion)
+	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
 type ReleaseMonitorinResponse struct {

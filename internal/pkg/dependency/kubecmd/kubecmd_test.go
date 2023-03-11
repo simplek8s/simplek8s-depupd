@@ -1,16 +1,40 @@
 package kubecmd
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"testing"
+
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 )
 
-func TestKubecmdFetchLatestVersion(t *testing.T) {
-	dk := DependencyKubecmd{}
+func TestKubecmdName(t *testing.T) {
+	d := DependencyKubecmd{}
 
-	version, err := dk.FetchLatestVersion()
+	want := "k8s"
+	got := d.Name()
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestFiles(t *testing.T) {
+	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubecmd"}
+	d := DependencyKubecmd{}
+	got := d.Files()
+
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestKubecmdFetchLatestVersion(t *testing.T) {
+	d := DependencyKubecmd{}
+
+	version, err := d.FetchLatestVersion()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,62 +45,49 @@ func TestKubecmdFetchLatestVersion(t *testing.T) {
 	}
 }
 
-var testFileKubecmdCurrentVersion = `#!/usr/bin/env sh
+var testCurrentVersion = "1.26.2"
+
+var testFileKubecmdCurrentVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_KUBERNETES_VERSION="1.26.2"
+INSTALL_KUBERNETES_VERSION="` + testCurrentVersion + `"
 INSTALL_KUBERNETES_PLATFORM="linux"
-`
+`)
 
-var testFileKubecmdNewVersion = `#!/usr/bin/env sh
+var testNewVersion = "2.3.4"
+
+var testFileKubecmdNewVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_KUBERNETES_VERSION="2.3.4"
+INSTALL_KUBERNETES_VERSION="` + testNewVersion + `"
 INSTALL_KUBERNETES_PLATFORM="linux"
-`
-
-func prepareWorkdir(t *testing.T, relativeFilename string) (workdir string) {
-	workdir = t.TempDir()
-	filename := filepath.Join(workdir, relativeFilename)
-	path := filepath.Dir(filename)
-
-	err := os.MkdirAll(path, 0755)
-	if err != nil {
-		t.Error(err)
-	}
-
-	err = os.WriteFile(filename, []byte(testFileKubecmdCurrentVersion), 0644)
-	if err != nil {
-		t.Error(err)
-	}
-
-	return workdir
-}
+`)
 
 func TestKubecmdFetchCommitedVersion(t *testing.T) {
 	d := DependencyKubecmd{}
-	workdir := prepareWorkdir(t, d.Files()[0])
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
 
 	version, err := d.FetchCommitedVersion(workdir)
 	if err != nil {
-		t.Error(err)
+		t.Fatal(err)
 	}
-	t.Log(version)
+	if version != testCurrentVersion {
+		t.Fatalf("got %q, want %q", version, testCurrentVersion)
+	}
 }
 
 func TestKubecmdSetVersion(t *testing.T) {
 	d := DependencyKubecmd{}
-	workdir := prepareWorkdir(t, d.Files()[0])
-	newVersion := "2.3.4"
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
 
-	if err := d.SetVersion(workdir, newVersion); err != nil {
+	if err := d.SetVersion(workdir, testNewVersion); err != nil {
 		t.Error(err)
 	}
 	c, err := os.ReadFile(filepath.Join(workdir, d.Files()[0]))
 	if err != nil {
 		t.Error(err)
 	}
-	if string(c) != testFileKubecmdNewVersion {
+	if !bytes.Equal(c, testFileKubecmdNewVersion) {
 		t.Errorf("unexpected value, want %q, got %q", testFileKubecmdNewVersion, string(c))
 	}
 }
