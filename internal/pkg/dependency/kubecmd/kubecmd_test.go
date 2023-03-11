@@ -50,8 +50,8 @@ var testCurrentVersion = "1.26.2"
 var testFileCurrentVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_KUBERNETES_VERSION="` + testCurrentVersion + `"
-INSTALL_KUBERNETES_PLATFORM="linux"
+INSTALL_VERSION="` + testCurrentVersion + `"
+INSTALL_PLATFORM="linux"
 `)
 
 func TestFetchCommitedVersion(t *testing.T) {
@@ -72,8 +72,8 @@ var testNewVersion = "2.3.4"
 var testFileNewVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_KUBERNETES_VERSION="` + testNewVersion + `"
-INSTALL_KUBERNETES_PLATFORM="linux"
+INSTALL_VERSION="` + testNewVersion + `"
+INSTALL_PLATFORM="linux"
 `)
 
 func TestSetVersion(t *testing.T) {

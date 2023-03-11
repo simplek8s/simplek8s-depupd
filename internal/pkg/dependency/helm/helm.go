@@ -18,7 +18,7 @@ func (d *DependencyHelm) Name() string {
 	return "helm"
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_HELM_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
 func (d *DependencyHelm) FetchCommitedVersion(workdir string) (string, error) {
 	filename := filepath.Join(workdir, d.Files()[0])
@@ -36,7 +36,7 @@ func (d *DependencyHelm) FetchLatestVersion() (string, error) {
 
 func (d *DependencyHelm) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_HELM_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyHelm) Files() []string {

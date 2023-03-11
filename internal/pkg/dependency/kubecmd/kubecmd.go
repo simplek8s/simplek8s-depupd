@@ -19,7 +19,7 @@ func (d *DependencyKubecmd) Name() string {
 	return "k8s"
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_KUBERNETES_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
 func (d *DependencyKubecmd) FetchCommitedVersion(workdir string) (string, error) {
 	filename := filepath.Join(workdir, d.Files()[0])
@@ -56,7 +56,7 @@ func (d *DependencyKubecmd) FetchLatestVersion() (string, error) {
 
 func (d *DependencyKubecmd) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_KUBERNETES_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyKubecmd) Files() []string {

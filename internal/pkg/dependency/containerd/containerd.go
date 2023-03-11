@@ -18,7 +18,7 @@ func (d *DependencyContainerd) Name() string {
 	return "containerd"
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_CONTAINERD_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
 func (d *DependencyContainerd) FetchCommitedVersion(workdir string) (string, error) {
 	filename := filepath.Join(workdir, d.Files()[0])
@@ -36,7 +36,7 @@ func (d *DependencyContainerd) FetchLatestVersion() (string, error) {
 
 func (d *DependencyContainerd) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_CONTAINERD_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyContainerd) Files() []string {

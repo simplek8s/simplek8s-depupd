@@ -51,8 +51,8 @@ var testCurrentVersion = "1.7.0"
 var testFileCurrentVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_CONTAINERD_VERSION="` + testCurrentVersion + `"
-INSTALL_CONTAINERD_PLATFORM="linux"
+INSTALL_VERSION="` + testCurrentVersion + `"
+INSTALL_PLATFORM="linux"
 `)
 
 func TestFetchCommitedVersion(t *testing.T) {
@@ -73,8 +73,8 @@ var testNewVersion = "2.3.4"
 var testFileNewVersion = []byte(`#!/usr/bin/env sh
 set -e
 
-INSTALL_CONTAINERD_VERSION="` + testNewVersion + `"
-INSTALL_CONTAINERD_PLATFORM="linux"
+INSTALL_VERSION="` + testNewVersion + `"
+INSTALL_PLATFORM="linux"
 `)
 
 func TestSetVersion(t *testing.T) {
