@@ -1,6 +1,9 @@
 package containerd
 
 import (
+	"bytes"
+	"os"
+	"path/filepath"
 	"regexp"
 	"testing"
 
@@ -49,7 +52,7 @@ func TestContainerdFetchCommitedVersion(t *testing.T) {
 	}
 }
 
-func TestKubecmdFetchLatestVersion(t *testing.T) {
+func TestContainerdFetchLatestVersion(t *testing.T) {
 	d := DependencyContainerd{}
 
 	version, err := d.FetchLatestVersion()
@@ -60,5 +63,21 @@ func TestKubecmdFetchLatestVersion(t *testing.T) {
 	rVersion := regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	if !rVersion.MatchString(version) {
 		t.Fatalf("%s does not match %s", version, rVersion)
+	}
+}
+
+func TestContainerdSetVersion(t *testing.T) {
+	d := DependencyContainerd{}
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
+
+	if err := d.SetVersion(workdir, testNewVersion); err != nil {
+		t.Error(err)
+	}
+	c, err := os.ReadFile(filepath.Join(workdir, d.Files()[0]))
+	if err != nil {
+		t.Error(err)
+	}
+	if !bytes.Equal(c, testFileContainerdNewVersion) {
+		t.Errorf("unexpected value, want %q, got %q", testFileContainerdNewVersion, string(c))
 	}
 }

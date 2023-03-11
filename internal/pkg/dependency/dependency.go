@@ -37,6 +37,27 @@ func FetchVersionFromFilenameByRegexp(filename string, rVersion *regexp.Regexp) 
 	return "", fmt.Errorf("can not find %q from %q using regexp %q", groupName, filename, rVersion)
 }
 
+func SetVersionForFilename(filename string, rLine *regexp.Regexp, newLine string) error {
+	var content string
+	// Launch the next as a function, in order to close the file before call `os.WriteFile`
+	func() {
+		file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
+		common.CheckIfError(err)
+		defer file.Close()
+
+		s := bufio.NewScanner(file)
+		for s.Scan() {
+			line := s.Text()
+			if rLine.MatchString(line) {
+				content += newLine
+			} else {
+				content += line + "\n"
+			}
+		}
+	}()
+	return os.WriteFile(filename, []byte(content), 0644)
+}
+
 func TestPrepareWorkdir(t *testing.T, relativeFilename string, content []byte) (workdir string) {
 	workdir = t.TempDir()
 	filename := filepath.Join(workdir, relativeFilename)

@@ -1,11 +1,9 @@
 package kubecmd
 
 import (
-	"bufio"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"path/filepath"
 	"regexp"
 
@@ -58,23 +56,7 @@ func (d *DependencyKubecmd) FetchLatestVersion() (string, error) {
 
 func (d *DependencyKubecmd) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	var content string
-	func() {
-		file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-		common.CheckIfError(err)
-		defer file.Close()
-
-		s := bufio.NewScanner(file)
-		for s.Scan() {
-			line := s.Text()
-			if rVersion.MatchString(line) {
-				content += fmt.Sprintf("INSTALL_KUBERNETES_VERSION=\"%s\"\n", version)
-			} else {
-				content += line + "\n"
-			}
-		}
-	}()
-	return os.WriteFile(filename, []byte(content), 0644)
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_KUBERNETES_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyKubecmd) Files() []string {

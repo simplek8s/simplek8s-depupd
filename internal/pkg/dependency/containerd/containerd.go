@@ -1,6 +1,7 @@
 package containerd
 
 import (
+	"fmt"
 	"path/filepath"
 	"regexp"
 
@@ -34,7 +35,8 @@ func (d *DependencyContainerd) FetchLatestVersion() (string, error) {
 }
 
 func (d *DependencyContainerd) SetVersion(workdir string, version string) error {
-	panic("unimplemented")
+	filename := filepath.Join(workdir, d.Files()[0])
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_CONTAINERD_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyContainerd) Files() []string {
