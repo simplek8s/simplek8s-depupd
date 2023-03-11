@@ -48,7 +48,7 @@ func TestFetchLatestVersion(t *testing.T) {
 
 var testCurrentVersion = "1.7.0"
 
-var testFileContainerdCurrentVersion = []byte(`#!/usr/bin/env sh
+var testFileCurrentVersion = []byte(`#!/usr/bin/env sh
 set -e
 
 INSTALL_CONTAINERD_VERSION="` + testCurrentVersion + `"
@@ -57,7 +57,7 @@ INSTALL_CONTAINERD_PLATFORM="linux"
 
 func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyContainerd{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	version, err := d.FetchCommitedVersion(workdir)
 	if err != nil {
@@ -70,7 +70,7 @@ func TestFetchCommitedVersion(t *testing.T) {
 
 var testNewVersion = "2.3.4"
 
-var testFileContainerdNewVersion = []byte(`#!/usr/bin/env sh
+var testFileNewVersion = []byte(`#!/usr/bin/env sh
 set -e
 
 INSTALL_CONTAINERD_VERSION="` + testNewVersion + `"
@@ -79,7 +79,7 @@ INSTALL_CONTAINERD_PLATFORM="linux"
 
 func TestSetVersion(t *testing.T) {
 	d := DependencyContainerd{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	if err := d.SetVersion(workdir, testNewVersion); err != nil {
 		t.Error(err)
@@ -88,7 +88,7 @@ func TestSetVersion(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	if !bytes.Equal(c, testFileContainerdNewVersion) {
-		t.Errorf("unexpected value, want %q, got %q", testFileContainerdNewVersion, string(c))
+	if !bytes.Equal(c, testFileNewVersion) {
+		t.Errorf("unexpected value, want %q, got %q", testFileNewVersion, string(c))
 	}
 }

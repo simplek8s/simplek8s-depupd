@@ -47,7 +47,7 @@ func TestFetchLatestVersion(t *testing.T) {
 
 var testCurrentVersion = "1.26.2"
 
-var testFileKubecmdCurrentVersion = []byte(`#!/usr/bin/env sh
+var testFileCurrentVersion = []byte(`#!/usr/bin/env sh
 set -e
 
 INSTALL_KUBERNETES_VERSION="` + testCurrentVersion + `"
@@ -56,7 +56,7 @@ INSTALL_KUBERNETES_PLATFORM="linux"
 
 func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyKubecmd{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	version, err := d.FetchCommitedVersion(workdir)
 	if err != nil {
@@ -69,7 +69,7 @@ func TestFetchCommitedVersion(t *testing.T) {
 
 var testNewVersion = "2.3.4"
 
-var testFileKubecmdNewVersion = []byte(`#!/usr/bin/env sh
+var testFileNewVersion = []byte(`#!/usr/bin/env sh
 set -e
 
 INSTALL_KUBERNETES_VERSION="` + testNewVersion + `"
@@ -78,7 +78,7 @@ INSTALL_KUBERNETES_PLATFORM="linux"
 
 func TestSetVersion(t *testing.T) {
 	d := DependencyKubecmd{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	if err := d.SetVersion(workdir, testNewVersion); err != nil {
 		t.Error(err)
@@ -87,7 +87,7 @@ func TestSetVersion(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	if !bytes.Equal(c, testFileKubecmdNewVersion) {
-		t.Errorf("unexpected value, want %q, got %q", testFileKubecmdNewVersion, string(c))
+	if !bytes.Equal(c, testFileNewVersion) {
+		t.Errorf("unexpected value, want %q, got %q", testFileNewVersion, string(c))
 	}
 }
