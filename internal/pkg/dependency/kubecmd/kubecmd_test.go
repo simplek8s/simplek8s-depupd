@@ -11,7 +11,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 )
 
-func TestKubecmdName(t *testing.T) {
+func TestName(t *testing.T) {
 	d := DependencyKubecmd{}
 
 	want := "k8s"
@@ -31,7 +31,7 @@ func TestFiles(t *testing.T) {
 	}
 }
 
-func TestKubecmdFetchLatestVersion(t *testing.T) {
+func TestFetchLatestVersion(t *testing.T) {
 	d := DependencyKubecmd{}
 
 	version, err := d.FetchLatestVersion()
@@ -54,16 +54,7 @@ INSTALL_KUBERNETES_VERSION="` + testCurrentVersion + `"
 INSTALL_KUBERNETES_PLATFORM="linux"
 `)
 
-var testNewVersion = "2.3.4"
-
-var testFileKubecmdNewVersion = []byte(`#!/usr/bin/env sh
-set -e
-
-INSTALL_KUBERNETES_VERSION="` + testNewVersion + `"
-INSTALL_KUBERNETES_PLATFORM="linux"
-`)
-
-func TestKubecmdFetchCommitedVersion(t *testing.T) {
+func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyKubecmd{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
 
@@ -76,7 +67,16 @@ func TestKubecmdFetchCommitedVersion(t *testing.T) {
 	}
 }
 
-func TestKubecmdSetVersion(t *testing.T) {
+var testNewVersion = "2.3.4"
+
+var testFileKubecmdNewVersion = []byte(`#!/usr/bin/env sh
+set -e
+
+INSTALL_KUBERNETES_VERSION="` + testNewVersion + `"
+INSTALL_KUBERNETES_PLATFORM="linux"
+`)
+
+func TestSetVersion(t *testing.T) {
 	d := DependencyKubecmd{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileKubecmdCurrentVersion)
 

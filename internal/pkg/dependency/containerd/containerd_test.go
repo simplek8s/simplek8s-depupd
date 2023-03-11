@@ -4,13 +4,14 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"testing"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 )
 
-func TestContainerdName(t *testing.T) {
+func TestName(t *testing.T) {
 	d := DependencyContainerd{}
 
 	want := "containerd"
@@ -21,38 +22,17 @@ func TestContainerdName(t *testing.T) {
 	}
 }
 
-var testCurrentVersion = "1.7.0"
-
-var testFileContainerdCurrentVersion = []byte(`#!/usr/bin/env sh
-set -e
-
-INSTALL_CONTAINERD_VERSION="` + testCurrentVersion + `"
-INSTALL_CONTAINERD_PLATFORM="linux"
-`)
-
-var testNewVersion = "2.3.4"
-
-var testFileContainerdNewVersion = []byte(`#!/usr/bin/env sh
-set -e
-
-INSTALL_CONTAINERD_VERSION="` + testNewVersion + `"
-INSTALL_CONTAINERD_PLATFORM="linux"
-`)
-
-func TestContainerdFetchCommitedVersion(t *testing.T) {
+func TestFiles(t *testing.T) {
+	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/containerd"}
 	d := DependencyContainerd{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
+	got := d.Files()
 
-	version, err := d.FetchCommitedVersion(workdir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if version != testCurrentVersion {
-		t.Fatalf("got %q, want %q", version, testCurrentVersion)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
 	}
 }
 
-func TestContainerdFetchLatestVersion(t *testing.T) {
+func TestFetchLatestVersion(t *testing.T) {
 	d := DependencyContainerd{}
 
 	version, err := d.FetchLatestVersion()
@@ -66,7 +46,38 @@ func TestContainerdFetchLatestVersion(t *testing.T) {
 	}
 }
 
-func TestContainerdSetVersion(t *testing.T) {
+var testCurrentVersion = "1.7.0"
+
+var testFileContainerdCurrentVersion = []byte(`#!/usr/bin/env sh
+set -e
+
+INSTALL_CONTAINERD_VERSION="` + testCurrentVersion + `"
+INSTALL_CONTAINERD_PLATFORM="linux"
+`)
+
+func TestFetchCommitedVersion(t *testing.T) {
+	d := DependencyContainerd{}
+	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
+
+	version, err := d.FetchCommitedVersion(workdir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if version != testCurrentVersion {
+		t.Fatalf("got %q, want %q", version, testCurrentVersion)
+	}
+}
+
+var testNewVersion = "2.3.4"
+
+var testFileContainerdNewVersion = []byte(`#!/usr/bin/env sh
+set -e
+
+INSTALL_CONTAINERD_VERSION="` + testNewVersion + `"
+INSTALL_CONTAINERD_PLATFORM="linux"
+`)
+
+func TestSetVersion(t *testing.T) {
 	d := DependencyContainerd{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileContainerdCurrentVersion)
 
