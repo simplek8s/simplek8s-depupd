@@ -73,7 +73,7 @@ func Update(
 	defer log.WithField("end", "Update").Debug()
 
 	// Create workdir
-	err := os.MkdirAll(workdir, 0644)
+	err := os.MkdirAll(workdir, 0755)
 	common.CheckIfError(err)
 
 	var repository *git.Repository
