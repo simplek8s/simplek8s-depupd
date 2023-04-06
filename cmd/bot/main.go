@@ -2,15 +2,23 @@ package main
 
 import (
 	"os"
+	"strconv"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/bot"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+	log "github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"
 )
 
 var Version string
 
 func main() {
+	if debug, _ := strconv.ParseBool(common.GetEnv("DEBUG", "false")); debug || common.IsCmdlineDebug() {
+		log.SetLevel(log.DebugLevel)
+		log.SetReportCaller(true)
+	}
+	defer log.Debug("done")
+
 	app := &cli.App{
 		Name:  "simplek8s-bot-depupd",
 		Usage: "Creates new pull requests when a dependency is updated.",

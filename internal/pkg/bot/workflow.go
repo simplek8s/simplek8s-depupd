@@ -18,6 +18,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubecmd"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+	log "github.com/sirupsen/logrus"
 )
 
 func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.Entity {
@@ -54,6 +55,23 @@ func Update(
 	gitAuthorName string,
 	gitAuthorEmail string,
 ) {
+	log.WithFields(log.Fields{
+		"start":                 "Update",
+		"workdir":               workdir,
+		"gitUrl":                gitUrl,
+		"gitBranchFrom":         gitBranchFrom,
+		"gitUsername":           gitUsername,
+		"gitSshPrivateFilename": gitSshPrivateFilename,
+		"gitPassword":           gitPassword,
+		"gitNewBranchPrefix":    gitNewBranchPrefix,
+		"gitCommitMessage":      gitCommitMessage,
+		"gitKeyringFilename":    gitKeyringFilename,
+		"gitKeyringPassphrase":  gitKeyringPassphrase,
+		"gitAuthorName":         gitAuthorName,
+		"gitAuthorEmail":        gitAuthorEmail,
+	}).Debug()
+	defer log.WithField("end", "Update").Debug()
+
 	// Create workdir
 	err := os.MkdirAll(workdir, 0644)
 	common.CheckIfError(err)
