@@ -1,6 +1,7 @@
 package bot
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,7 +9,6 @@ import (
 
 	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/object"
 	"github.com/go-git/go-git/v5/plumbing/transport"
@@ -16,7 +16,11 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/hashicorp/go-version"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/containerd"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubecmd"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	log "github.com/sirupsen/logrus"
 )
@@ -78,20 +82,20 @@ func Update(
 
 	var repository *git.Repository
 
+	// Create `auth` by args
+	var auth transport.AuthMethod
+	if gitSshPrivateFilename != "" && common.CheckFileExists(gitSshPrivateFilename) {
+		auth, err = ssh.NewPublicKeysFromFile(gitUsername, gitSshPrivateFilename, gitPassword)
+		common.CheckIfError(err)
+	} else {
+		auth = &http.BasicAuth{
+			Username: gitUsername,
+			Password: gitPassword,
+		}
+	}
+
 	// If repossitory does not exists, clone it
 	if !common.CheckFileExists(filepath.Join(workdir, ".git")) {
-		// Create `auth` by args
-		var auth transport.AuthMethod
-		if gitSshPrivateFilename != "" && common.CheckFileExists(gitSshPrivateFilename) {
-			auth, err = ssh.NewPublicKeysFromFile(gitUsername, gitSshPrivateFilename, gitPassword)
-			common.CheckIfError(err)
-		} else {
-			auth = &http.BasicAuth{
-				Username: gitUsername,
-				Password: gitPassword,
-			}
-		}
-
 		// Clone repository
 		repository, err = git.PlainClone(
 			workdir,
@@ -99,8 +103,6 @@ func Update(
 			&git.CloneOptions{
 				URL:               gitUrl,
 				RecurseSubmodules: git.DefaultSubmoduleRecursionDepth,
-				Depth:             1,
-				ReferenceName:     plumbing.NewBranchReferenceName(gitBranchFrom),
 				SingleBranch:      false,
 				Auth:              auth,
 			},
@@ -120,18 +122,29 @@ func Update(
 
 	// Checkout default branch
 	err = worktree.Checkout(&git.CheckoutOptions{
-		Branch: plumbing.ReferenceName(gitBranchFrom),
+		Branch: plumbing.NewBranchReferenceName(gitBranchFrom),
 	})
 	common.CheckIfError(err)
 
 	// Pull changes
-	err = worktree.Pull(&git.PullOptions{RemoteName: git.DefaultRemoteName})
-	common.CheckIfError(err)
+	err = worktree.Pull(&git.PullOptions{
+		RemoteName: git.DefaultRemoteName,
+		Auth:       auth,
+	})
+	// Ignore "already up-to-date"
+	if !errors.Is(err, git.NoErrAlreadyUpToDate) {
+		common.CheckIfError(err)
+	}
 
 	// For each dependency
 	dependencies := []dependency.Dependency{
+		&containerd.DependencyContainerd{},
+		&helm.DependencyHelm{},
 		&kubecmd.DependencyKubecmd{},
+		&kubectx.DependencyKubectx{},
+		&nerdctl.DependencyNerdctl{},
 	}
+
 	for _, dependency := range dependencies {
 		// Fetch commited dependency version
 		commitedVersion, err := dependency.FetchCommitedVersion(workdir)
@@ -150,11 +163,36 @@ func Update(
 			continue
 		}
 
+		// Create new branch references
+		newBranchReference := plumbing.NewBranchReferenceName(gitNewBranchPrefix + dependency.Name())
+		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, gitNewBranchPrefix+dependency.Name())
+
+		// Skip if new branch already exists
+		if iter, err := repository.References(); err != nil {
+			common.CheckIfError(err)
+		} else {
+			defer iter.Close()
+			err := iter.ForEach(func(r *plumbing.Reference) error {
+				if r.Name() == newBranchRemoteReference {
+					return errors.New("")
+				}
+				return nil
+			})
+			if err != nil {
+				continue
+			}
+		}
+
 		// Create a new branch
-		// Exit if new branch already exists
-		newBranchName := gitNewBranchPrefix + dependency.Name()
-		err = repository.CreateBranch(&config.Branch{
-			Name: newBranchName,
+		headRef, err := repository.Head()
+		common.CheckIfError(err)
+		ref := plumbing.NewHashReference(newBranchReference, headRef.Hash())
+		err = repository.Storer.SetReference(ref)
+		common.CheckIfError(err)
+
+		// Change worktree to the new branch
+		err = worktree.Checkout(&git.CheckoutOptions{
+			Branch: newBranchReference,
 		})
 		common.CheckIfError(err)
 
@@ -188,6 +226,7 @@ func Update(
 		// Push to remote repository
 		err = repository.Push(&git.PushOptions{
 			RemoteName: git.DefaultRemoteName,
+			Auth:       auth,
 		})
 		common.CheckIfError(err)
 

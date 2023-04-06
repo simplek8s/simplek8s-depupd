@@ -27,3 +27,6 @@ go.work
 
 # IDE
 /.vscode
+
+# Dev
+/workdir
