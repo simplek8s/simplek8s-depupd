@@ -37,6 +37,8 @@ func main() {
 				cCtx.String(flagGitKeyringPassphrase.Name),
 				cCtx.String(flagGitAuthorName.Name),
 				cCtx.String(flagGitAuthorEmail.Name),
+				cCtx.String(flagPullRequestType.Name),
+				cCtx.String(flagPullRequestEndpoint.Name),
 			)
 			return nil
 		},

@@ -3,8 +3,11 @@ package bot
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/ProtonMail/go-crypto/openpgp"
@@ -22,6 +25,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+	"github.com/jlsalvador/simplek8s-depupd/pkg/gitea"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -58,6 +62,8 @@ func Update(
 	gitKeyringPassphrase string,
 	gitAuthorName string,
 	gitAuthorEmail string,
+	pullRequestType string,
+	pullRequestEndpoint string,
 ) {
 	log.WithFields(log.Fields{
 		"start":                 "Update",
@@ -164,7 +170,8 @@ func Update(
 		}
 
 		// Create new branch references
-		newBranchReference := plumbing.NewBranchReferenceName(gitNewBranchPrefix + dependency.Name())
+		newBranchName := gitNewBranchPrefix + dependency.Name()
+		newBranchReference := plumbing.NewBranchReferenceName(newBranchName)
 		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, gitNewBranchPrefix+dependency.Name())
 
 		// Skip if new branch already exists
@@ -230,6 +237,41 @@ func Update(
 		})
 		common.CheckIfError(err)
 
+		// Gitea
+		g := &gitea.Gitea{
+			Endpoint: pullRequestEndpoint,
+		}
+		g.AuthBasic(gitUsername, gitPassword, nil)
+
+		owner, repo := CalculateOwnerRepoFromGitUrl(gitUrl)
+
+		//TODO: Fetch labels
+		var labelId int64
+		labels, err := g.GetAllLabels(owner, repo, nil, nil)
+		common.CheckIfError(err)
+		for _, label := range labels {
+			if label.Name == "upgrade" {
+				labelId = label.Id
+				break
+			}
+		}
+
 		//TODO Create the Pull Request
+		body := gitea.GiteaPullRequest{
+			Base:   gitBranchFrom,
+			Head:   newBranchName,
+			Labels: []int64{labelId},
+			Title:  commitMessage,
+		}
+		err = g.CreatePullRequest(owner, repo, body)
+		common.CheckIfError(err)
 	}
+}
+
+func CalculateOwnerRepoFromGitUrl(gitUrl string) (owner string, repo string) {
+	u, _ := url.Parse(gitUrl)
+	repo = path.Base(u.Path)
+	repo = strings.TrimSuffix(repo, ".git")
+	owner = path.Base(path.Dir(u.Path))
+	return
 }

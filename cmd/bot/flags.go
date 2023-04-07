@@ -12,10 +12,10 @@ var flagWorkdir = &cli.StringFlag{
 	Name:  "workdir",
 	Value: "./workdir",
 }
-
 var flagGitUsername = &cli.StringFlag{
-	Name:  "git-username",
-	Value: "bot.depupd",
+	Name:    "git-username",
+	Value:   "bot.simplek8s-depupd",
+	EnvVars: []string{"BOT_DEPUPD_GIT_USERNAME"},
 }
 var flagGitPassword = &cli.StringFlag{
 	Name:    "git-password",
@@ -26,11 +26,11 @@ var flagGitSshPrivateFilename = &cli.StringFlag{
 }
 var flagGitAuthorName = &cli.StringFlag{
 	Name:  "git-author-name",
-	Value: "Bot DepUpd",
+	Value: "Bot SimpleK8s-DepUpd",
 }
 var flagGitAuthorEmail = &cli.StringFlag{
 	Name:  "git-author-email",
-	Value: "salvador.joseluis+bot.depdup@gmail.com",
+	Value: "salvador.joseluis+bot.simplek8s-depdup@gmail.com",
 }
 var flagGitCommitMessage = &cli.StringFlag{
 	Name:  "git-commit-message",
@@ -59,16 +59,9 @@ var flagPullRequestType = &cli.StringFlag{
 	Name:  "pullrequest-type",
 	Value: "gitea",
 }
-var flagPullRequestUsername = &cli.StringFlag{
-	Name:  "pullrequest-username",
-	Value: "bot.depupd",
-}
-var flagPullRequestPassword = &cli.StringFlag{
-	Name: "pullrequest-password",
-}
-var flagPullRequestUrl = &cli.StringFlag{
-	Name:  "pullrequest-url",
-	Value: "https://git.example.org/api/v1/repos/simplek8s/simplek8s-buildroot",
+var flagPullRequestEndpoint = &cli.StringFlag{
+	Name:  "pullrequest-endpoint",
+	Value: "https://git.example.org/api/v1/",
 }
 
 var flags = []cli.Flag{
@@ -85,9 +78,7 @@ var flags = []cli.Flag{
 	flagGitBranchFrom,
 	flagGitNewBranchPrefix,
 	flagPullRequestType,
-	flagPullRequestUsername,
-	flagPullRequestPassword,
-	flagPullRequestUrl,
+	flagPullRequestEndpoint,
 }
 
 func init() {
