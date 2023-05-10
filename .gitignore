@@ -30,3 +30,4 @@ go.work
 
 # Dev
 /workdir
+/private
