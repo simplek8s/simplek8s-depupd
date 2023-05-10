@@ -170,9 +170,9 @@ func Update(
 		}
 
 		// Create new branch references
-		newBranchName := gitNewBranchPrefix + dependency.Name()
+		newBranchName := fmt.Sprintf("%s%s-%s", gitNewBranchPrefix, dependency.Name(), newVersion)
 		newBranchReference := plumbing.NewBranchReferenceName(newBranchName)
-		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, gitNewBranchPrefix+dependency.Name())
+		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, newBranchName)
 
 		// Skip if new branch already exists
 		if iter, err := repository.References(); err != nil {
@@ -237,41 +237,66 @@ func Update(
 		})
 		common.CheckIfError(err)
 
-		// Gitea
-		g := &gitea.Gitea{
-			Endpoint: pullRequestEndpoint,
-		}
-		g.AuthBasic(gitUsername, gitPassword, nil)
+		// Pull request
 
-		owner, repo := CalculateOwnerRepoFromGitUrl(gitUrl)
-
-		//TODO: Fetch labels
-		var labelId int64
-		labels, err := g.GetAllLabels(owner, repo, nil, nil)
-		common.CheckIfError(err)
-		for _, label := range labels {
-			if label.Name == "upgrade" {
-				labelId = label.Id
-				break
-			}
+		switch pullRequestType {
+		case "gitea":
+			pullRequestGitea(
+				pullRequestEndpoint,
+				gitUsername,
+				gitPassword,
+				gitUrl,
+				gitBranchFrom,
+				newBranchName,
+				commitMessage,
+			)
 		}
 
-		//TODO Create the Pull Request
-		body := gitea.GiteaPullRequest{
-			Base:   gitBranchFrom,
-			Head:   newBranchName,
-			Labels: []int64{labelId},
-			Title:  commitMessage,
-		}
-		err = g.CreatePullRequest(owner, repo, body)
-		common.CheckIfError(err)
 	}
 }
 
-func CalculateOwnerRepoFromGitUrl(gitUrl string) (owner string, repo string) {
+func calculateOwnerRepoFromGitUrl(gitUrl string) (owner string, repo string) {
 	u, _ := url.Parse(gitUrl)
 	repo = path.Base(u.Path)
 	repo = strings.TrimSuffix(repo, ".git")
 	owner = path.Base(path.Dir(u.Path))
 	return
+}
+
+func pullRequestGitea(
+	pullRequestEndpoint string,
+	gitUsername string,
+	gitPassword string,
+	gitUrl string,
+	gitBranchFrom string,
+	newBranchName string,
+	commitMessage string,
+) {
+	g := &gitea.Gitea{
+		Endpoint: pullRequestEndpoint,
+	}
+	g.AuthBasic(gitUsername, gitPassword, nil)
+
+	owner, repo := calculateOwnerRepoFromGitUrl(gitUrl)
+
+	// Fetch labels
+	var labelId int64
+	labels, err := g.GetAllLabels(owner, repo, nil, nil)
+	common.CheckIfError(err)
+	for _, label := range labels {
+		if label.Name == "upgrade" {
+			labelId = label.Id
+			break
+		}
+	}
+
+	// Create the Pull Request
+	body := gitea.GiteaPullRequest{
+		Base:   gitBranchFrom,
+		Head:   newBranchName,
+		Labels: []int64{labelId},
+		Title:  commitMessage,
+	}
+	err = g.CreatePullRequest(owner, repo, body)
+	common.CheckIfError(err)
 }
