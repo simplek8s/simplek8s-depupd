@@ -1,8 +1,8 @@
 package kubecmd
 
 import (
-	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"path/filepath"
 	"regexp"
@@ -26,15 +26,8 @@ func (d *DependencyKubecmd) FetchCommitedVersion(workdir string) (string, error)
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-type ReleaseMonitorinResponse struct {
-	LatestVersion  string   `json:"latest_version"`
-	Versions       []string `json:"versions"`
-	StableVersions []string `json:"stable_versions"`
-}
-
-func (d *DependencyKubecmd) FetchLatestVersion() (string, error) {
-	projectID := 10954
-	url := fmt.Sprintf("https://release-monitoring.org/api/v2/versions/?project_id=%d", projectID)
+func (d *DependencyKubecmd) FetchLatestVersion() (version string, err error) {
+	url := "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
 	resp, err := http.Get(url)
 	common.CheckIfError(err)
 	defer resp.Body.Close()
@@ -43,15 +36,14 @@ func (d *DependencyKubecmd) FetchLatestVersion() (string, error) {
 		return "", fmt.Errorf("unexpected status code, %d", resp.StatusCode)
 	}
 
-	respJson := &ReleaseMonitorinResponse{}
-	err = json.NewDecoder(resp.Body).Decode(respJson)
+	vBytes, err := io.ReadAll(resp.Body)
 	common.CheckIfError(err)
 
-	if len(respJson.StableVersions) == 0 {
-		return "", fmt.Errorf("can not find stable version")
+	version = string(vBytes)
+	if string(version[0]) == "v" {
+		version = version[1:]
 	}
-
-	return respJson.StableVersions[0], nil
+	return
 }
 
 func (d *DependencyKubecmd) SetVersion(workdir string, version string) error {
