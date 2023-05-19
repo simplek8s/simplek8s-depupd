@@ -22,12 +22,13 @@ var (
 )
 
 var flagWorkdir = &cli.StringFlag{
-	Name:  "workdir",
-	Value: "./workdir",
+	Name:    "workdir",
+	Value:   "./workdir",
+	EnvVars: []string{"BOT_DEPUPD_WORKDIR"},
 }
 var flagGitUsername = &cli.StringFlag{
 	Name:     "git-username",
-	Value:    "bot.simplek8s-depupd",
+	Value:    "simplek8s-bot-depupd",
 	EnvVars:  []string{"BOT_DEPUPD_GIT_USERNAME"},
 	Category: CATEGORY_GIT,
 }
@@ -57,6 +58,8 @@ var flagGitCommitMessage = &cli.StringFlag{
 }
 var flagGitKeyringFilename = &cli.StringFlag{
 	Name:     "git-keyring-filename",
+	Value:    "./private/bot.asc",
+	EnvVars:  []string{"BOT_DEPUPD_GIT_KEYRING_FILENAME"},
 	Category: CATEGORY_GIT,
 }
 var flagGitKeyringPassphrase = &cli.StringFlag{
@@ -120,4 +123,5 @@ func init() {
 	common.CheckIfError(err)
 
 	flagWorkdir.Value = filepath.Join(wd, flagWorkdir.Value)
+	flagGitKeyringFilename.Value = filepath.Join(wd, flagGitKeyringFilename.Value)
 }
