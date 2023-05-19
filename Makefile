@@ -11,30 +11,16 @@ GO_SOURCE=$(shell find -type f -name '*.go')
 _build_mkdir_output:
 	mkdir -p "${BUILD_DIR}"
 
-${BUILD_DIR}/${BINARY_NAME}.${VERSION}.x86-64: _build_mkdir_output ${GO_SOURCE}
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+${BUILD_DIR}/${BINARY_NAME}: _build_mkdir_output ${GO_SOURCE}
+	CGO_ENABLED=0 \
 		go build \
 			-trimpath \
 			-ldflags="${LDFLAGS}" \
 			-o "$@" \
 			./cmd/bot
-
-${BUILD_DIR}/${BINARY_NAME}.latest.x86-64: ${BUILD_DIR}/${BINARY_NAME}.${VERSION}.x86-64
-	ln -sf "${BINARY_NAME}.${VERSION}.x86-64" "${BUILD_DIR}/${BINARY_NAME}.latest.x86-64"
-
-${BUILD_DIR}/${BINARY_NAME}.${VERSION}.arm64: _build_mkdir_output ${GO_SOURCE}
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
-		go build \
-			-trimpath \
-			-ldflags="${LDFLAGS}" \
-			-o "$@" \
-			./cmd/bot
-
-${BUILD_DIR}/${BINARY_NAME}.latest.arm64: ${BUILD_DIR}/${BINARY_NAME}.${VERSION}.arm64
-	ln -sf "${BINARY_NAME}.${VERSION}.arm64" "${BUILD_DIR}/${BINARY_NAME}.latest.arm64"
 
 .PHONY: build
-build: ${BUILD_DIR}/${BINARY_NAME}.latest.x86-64 ${BUILD_DIR}/${BINARY_NAME}.latest.arm64
+build: ${BUILD_DIR}/${BINARY_NAME}
 
 .PHONY: test
 test:
@@ -59,3 +45,12 @@ cover: ${BUILD_DIR}/cover.txt ${BUILD_DIR}/cover.html
 clean:
 	go clean ;\
 	rm -rf "${BUILD_DIR}"
+
+.PHONY: publish
+publish:
+	docker buildx build \
+		-f Containerfile \
+		--platform linux/amd64,linux/arm64 \
+		--push \
+		-t registry.example.org/simplek8s/${BINARY_NAME} \
+		.
