@@ -21,7 +21,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/containerd"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubecmd"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubeadm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
@@ -146,7 +146,7 @@ func Update(
 	dependencies := []dependency.Dependency{
 		&containerd.DependencyContainerd{},
 		&helm.DependencyHelm{},
-		&kubecmd.DependencyKubecmd{},
+		&kubeadm.DependencyKubeadm{},
 		&kubectx.DependencyKubectx{},
 		&nerdctl.DependencyNerdctl{},
 	}

@@ -1,4 +1,4 @@
-package kubecmd
+package kubeadm
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 )
 
 func TestName(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubeadm{}
 
 	want := "k8s"
 	got := d.Name()
@@ -22,8 +22,8 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubecmd"}
-	d := DependencyKubecmd{}
+	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubeadm"}
+	d := DependencyKubeadm{}
 	got := d.Files()
 
 	if !reflect.DeepEqual(got, want) {
@@ -32,7 +32,7 @@ func TestFiles(t *testing.T) {
 }
 
 func TestFetchLatestVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubeadm{}
 
 	version, err := d.FetchLatestVersion()
 	if err != nil {
@@ -55,7 +55,7 @@ INSTALL_PLATFORM="linux"
 `)
 
 func TestFetchCommitedVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubeadm{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	version, err := d.FetchCommitedVersion(workdir)
@@ -77,7 +77,7 @@ INSTALL_PLATFORM="linux"
 `)
 
 func TestSetVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubeadm{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
 	if err := d.SetVersion(workdir, testNewVersion); err != nil {

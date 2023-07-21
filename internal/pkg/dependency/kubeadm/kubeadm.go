@@ -1,4 +1,4 @@
-package kubecmd
+package kubeadm
 
 import (
 	"fmt"
@@ -11,22 +11,22 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
-type DependencyKubecmd struct {
+type DependencyKubeadm struct {
 	dependency.Dependency
 }
 
-func (d *DependencyKubecmd) Name() string {
+func (d *DependencyKubeadm) Name() string {
 	return "k8s"
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyKubecmd) FetchCommitedVersion(workdir string) (string, error) {
+func (d *DependencyKubeadm) FetchCommitedVersion(workdir string) (string, error) {
 	filename := filepath.Join(workdir, d.Files()[0])
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-func (d *DependencyKubecmd) FetchLatestVersion() (version string, err error) {
+func (d *DependencyKubeadm) FetchLatestVersion() (version string, err error) {
 	url := "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
 	resp, err := http.Get(url)
 	common.CheckIfError(err)
@@ -46,11 +46,11 @@ func (d *DependencyKubecmd) FetchLatestVersion() (version string, err error) {
 	return
 }
 
-func (d *DependencyKubecmd) SetVersion(workdir string, version string) error {
+func (d *DependencyKubeadm) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
 	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
-func (d *DependencyKubecmd) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubecmd"}
+func (d *DependencyKubeadm) Files() []string {
+	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubeadm"}
 }
