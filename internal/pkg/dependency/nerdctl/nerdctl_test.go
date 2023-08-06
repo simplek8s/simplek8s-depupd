@@ -35,7 +35,7 @@ func TestFiles(t *testing.T) {
 func TestFetchLatestVersion(t *testing.T) {
 	d := DependencyNerdctl{}
 
-	version, err := d.FetchLatestVersion()
+	version, err := d.FetchLatestVersion(dependency.ParamsFetchLatestVersion{})
 	if err != nil {
 		t.Fatal(err)
 	}

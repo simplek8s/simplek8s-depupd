@@ -3,9 +3,11 @@ package github
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+	log "github.com/sirupsen/logrus"
 )
 
 type GithubUser struct {
@@ -80,16 +82,36 @@ type GithubLatestRelease struct {
 	Reactions       GithubReactions `json:"reactions"`
 }
 
-func FetchGithubLatestTagName(project string) (tagName string, err error) {
+func FetchGithubLatestTagName(project string, token *string) (tagName string, err error) {
 	url := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", project)
 
-	resp, err := http.Get(url)
-	common.CheckIfError(err)
-	defer resp.Body.Close()
-
-	jResp := &GithubLatestRelease{}
-	err = json.NewDecoder(resp.Body).Decode(jResp)
+	var request *http.Request
+	request, err = http.NewRequest(http.MethodGet, url, nil)
 	common.CheckIfError(err)
 
-	return jResp.TagName, nil
+	if token != nil && len(*token) > 0 {
+		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *token))
+	}
+
+	var response *http.Response
+	response, err = http.DefaultClient.Do(request)
+	common.CheckIfError(err)
+	defer response.Body.Close()
+
+	if response.StatusCode != http.StatusOK {
+		err = fmt.Errorf("http status code want %d, got %d", http.StatusOK, response.StatusCode)
+		log.WithField("body", func() string {
+			r, _ := io.ReadAll(response.Body)
+			return string(r)
+		}()).Error(err)
+		return
+	}
+
+	release := &GithubLatestRelease{}
+	err = json.NewDecoder(response.Body).Decode(release)
+	common.CheckIfError(err)
+	log.Debug(release)
+
+	tagName = release.TagName
+	return
 }

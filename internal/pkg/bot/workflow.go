@@ -64,6 +64,7 @@ type ParamsUpdate struct {
 	GitAuthorEmail        string
 	PullRequestType       string
 	PullRequestEndpoint   string
+	ApiGithubToken        string
 }
 
 func Update(params ParamsUpdate) {
@@ -169,15 +170,17 @@ func Update(params ParamsUpdate) {
 		&nerdctl.DependencyNerdctl{},
 	}
 
-	for _, dependency := range dependencies {
-		log.Infof("Checking dependency %q ...", dependency.Name())
+	for _, d := range dependencies {
+		log.Infof("Checking dependency %q ...", d.Name())
 
 		// Fetch commited dependency version
-		commitedVersion, err := dependency.FetchCommitedVersion(params.Workdir)
+		commitedVersion, err := d.FetchCommitedVersion(params.Workdir)
 		common.CheckIfError(err)
 
 		// Fetch latest online dependency version
-		latestVersion, err := dependency.FetchLatestVersion()
+		latestVersion, err := d.FetchLatestVersion(dependency.ParamsFetchLatestVersion{
+			GithubToken: params.ApiGithubToken,
+		})
 		common.CheckIfError(err)
 
 		// Continue if latest online dependency version is not newest than commited
@@ -188,20 +191,20 @@ func Update(params ParamsUpdate) {
 		if newVersion.LessThanOrEqual(oldVersion) {
 			log.Infof(
 				"For %q same version fetched %q, skipping ...",
-				dependency.Name(),
+				d.Name(),
 				commitedVersion,
 			)
 			continue
 		}
 		log.Infof(
 			"For %q commited version %q, new version %q fetched",
-			dependency.Name(),
+			d.Name(),
 			commitedVersion,
 			latestVersion,
 		)
 
 		// Create new branch references
-		newBranchName := fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, dependency.Name(), newVersion)
+		newBranchName := fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, d.Name(), newVersion)
 		newBranchReference := plumbing.NewBranchReferenceName(newBranchName)
 		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, newBranchName)
 
@@ -238,16 +241,16 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 
 		// Set new dependency version
-		err = dependency.SetVersion(params.Workdir, latestVersion)
+		err = d.SetVersion(params.Workdir, latestVersion)
 		common.CheckIfError(err)
 
 		// Commit changes
-		log.Infof("Commiting changes for files %q ...", dependency.Files())
-		for _, file := range dependency.Files() {
+		log.Infof("Commiting changes for files %q ...", d.Files())
+		for _, file := range d.Files() {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
 		}
-		commitMessage := fmt.Sprintf(params.GitCommitMessage, dependency.Name(), latestVersion)
+		commitMessage := fmt.Sprintf(params.GitCommitMessage, d.Name(), latestVersion)
 		opts := &git.CommitOptions{
 			Author: &object.Signature{
 				Name:  params.GitAuthorName,

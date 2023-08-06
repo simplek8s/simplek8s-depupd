@@ -26,7 +26,7 @@ func (d *DependencyKubeadm) FetchCommitedVersion(workdir string) (string, error)
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-func (d *DependencyKubeadm) FetchLatestVersion() (version string, err error) {
+func (d *DependencyKubeadm) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (version string, err error) {
 	url := "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
 	resp, err := http.Get(url)
 	common.CheckIfError(err)

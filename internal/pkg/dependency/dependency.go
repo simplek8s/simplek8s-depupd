@@ -11,10 +11,14 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
+type ParamsFetchLatestVersion struct {
+	GithubToken string
+}
+
 type Dependency interface {
 	Name() string
 	FetchCommitedVersion(workdir string) (string, error)
-	FetchLatestVersion() (string, error)
+	FetchLatestVersion(params ParamsFetchLatestVersion) (string, error)
 	SetVersion(workdir string, version string) error
 	Files() []string
 }

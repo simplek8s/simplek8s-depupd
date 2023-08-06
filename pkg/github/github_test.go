@@ -6,7 +6,7 @@ import (
 )
 
 func TestFetchGithubLatestTagName(t *testing.T) {
-	version, _ := FetchGithubLatestTagName("containerd/containerd")
+	version, _ := FetchGithubLatestTagName("containerd/containerd", nil)
 	rVersion := regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
 	if !rVersion.MatchString(version) {

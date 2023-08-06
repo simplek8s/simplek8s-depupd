@@ -10,11 +10,12 @@ import (
 )
 
 const (
-	PULLREQUEST_TYPE_NONE  = "none"
-	PULLREQUEST_TYPE_GITEA = "gitea"
-
+	CATEGORY_API         = "Api"
 	CATEGORY_GIT         = "Git"
 	CATEGORY_PULLREQUEST = "Pull request"
+
+	PULLREQUEST_TYPE_GITEA = "gitea"
+	PULLREQUEST_TYPE_NONE  = "none"
 )
 
 var (
@@ -99,24 +100,14 @@ var flagPullRequestType = &cli.StringFlag{
 var flagPullRequestEndpoint = &cli.StringFlag{
 	Name:     "pullrequest-endpoint",
 	Value:    "https://git.example.org/api/v1/",
-	Category: "Pull request",
+	Category: CATEGORY_PULLREQUEST,
 }
 
-var flags = []cli.Flag{
-	flagWorkdir,
-	flagGitUsername,
-	flagGitPassword,
-	flagGitSshPrivateFilename,
-	flagGitAuthorName,
-	flagGitAuthorEmail,
-	flagGitCommitMessage,
-	flagGitKeyringFilename,
-	flagGitKeyringPassphrase,
-	flagGitUrl,
-	flagGitBranchFrom,
-	flagGitNewBranchPrefix,
-	flagPullRequestType,
-	flagPullRequestEndpoint,
+var flagApiGithubToken = &cli.StringFlag{
+	Name:     "github-token",
+	Usage:    "Authenticated requests get a higher rate limit",
+	EnvVars:  []string{"BOT_DEPUPD_API_GITHUB_TOKEN"},
+	Category: CATEGORY_API,
 }
 
 func init() {
