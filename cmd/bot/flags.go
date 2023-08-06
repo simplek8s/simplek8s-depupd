@@ -36,6 +36,7 @@ var flagGitPassword = &cli.StringFlag{
 	Name:     "git-password",
 	EnvVars:  []string{"BOT_DEPUPD_GIT_PASSWORD"},
 	Category: CATEGORY_GIT,
+	FilePath: "./private/passwd",
 }
 var flagGitSshPrivateFilename = &cli.StringFlag{
 	Name:     "git-ssh-private-filename",
@@ -87,7 +88,7 @@ var flagPullRequestType = &cli.StringFlag{
 	Name:     "pullrequest-type",
 	Value:    "none",
 	Category: CATEGORY_PULLREQUEST,
-	Usage:    `Could be "none", "gitea"`,
+	Usage:    `Could be "none" or "gitea"`,
 	Action: func(c *cli.Context, v string) error {
 		if !common.IsStringInList(v, PULLREQUEST_TYPES) {
 			return fmt.Errorf("%s not valid, must be one of %q", v, PULLREQUEST_TYPES)

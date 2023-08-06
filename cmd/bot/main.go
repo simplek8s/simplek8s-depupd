@@ -24,22 +24,22 @@ func main() {
 		Usage: "Creates new pull requests when a dependency is updated.",
 		Flags: flags,
 		Action: func(cCtx *cli.Context) error {
-			bot.Update(
-				cCtx.String(flagWorkdir.Name),
-				cCtx.String(flagGitUrl.Name),
-				cCtx.String(flagGitBranchFrom.Name),
-				cCtx.String(flagGitUsername.Name),
-				cCtx.String(flagGitSshPrivateFilename.Name),
-				cCtx.String(flagGitPassword.Name),
-				cCtx.String(flagGitNewBranchPrefix.Name),
-				cCtx.String(flagGitCommitMessage.Name),
-				cCtx.String(flagGitKeyringFilename.Name),
-				cCtx.String(flagGitKeyringPassphrase.Name),
-				cCtx.String(flagGitAuthorName.Name),
-				cCtx.String(flagGitAuthorEmail.Name),
-				cCtx.String(flagPullRequestType.Name),
-				cCtx.String(flagPullRequestEndpoint.Name),
-			)
+			bot.Update(bot.ParamsUpdate{
+				Workdir:               cCtx.String(flagWorkdir.Name),
+				GitUrl:                cCtx.String(flagGitUrl.Name),
+				GitBranchFrom:         cCtx.String(flagGitBranchFrom.Name),
+				GitUsername:           cCtx.String(flagGitUsername.Name),
+				GitSshPrivateFilename: cCtx.String(flagGitSshPrivateFilename.Name),
+				GitPassword:           cCtx.String(flagGitPassword.Name),
+				GitNewBranchPrefix:    cCtx.String(flagGitNewBranchPrefix.Name),
+				GitCommitMessage:      cCtx.String(flagGitCommitMessage.Name),
+				GitKeyringFilename:    cCtx.String(flagGitKeyringFilename.Name),
+				GitKeyringPassphrase:  cCtx.String(flagGitKeyringPassphrase.Name),
+				GitAuthorName:         cCtx.String(flagGitAuthorName.Name),
+				GitAuthorEmail:        cCtx.String(flagGitAuthorEmail.Name),
+				PullRequestType:       cCtx.String(flagPullRequestType.Name),
+				PullRequestEndpoint:   cCtx.String(flagPullRequestEndpoint.Name),
+			})
 			return nil
 		},
 	}
