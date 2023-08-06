@@ -64,7 +64,8 @@ type ParamsUpdate struct {
 	GitAuthorEmail        string
 	PullRequestType       string
 	PullRequestEndpoint   string
-	ApiGithubToken        string
+	// Optional. Authenticated requests get a higher rate limit.
+	ApiGithubToken string
 }
 
 func Update(params ParamsUpdate) {
@@ -77,8 +78,6 @@ func Update(params ParamsUpdate) {
 	// Create workdir
 	err := os.MkdirAll(params.Workdir, 0755)
 	common.CheckIfError(err)
-
-	var repository *git.Repository
 
 	// Create `auth` by args
 	var auth transport.AuthMethod
@@ -93,6 +92,7 @@ func Update(params ParamsUpdate) {
 	}
 
 	// If repossitory does not exists, clone it
+	var repository *git.Repository
 	var worktree *git.Worktree
 	if !common.CheckFileExists(filepath.Join(params.Workdir, ".git")) {
 		log.Infof(
@@ -259,6 +259,7 @@ func Update(params ParamsUpdate) {
 				When:  time.Now(),
 			},
 		}
+
 		// Sign commit
 		signKey := commitSignKey(params.GitKeyringFilename, params.GitKeyringPassphrase)
 		if signKey != nil {
@@ -297,8 +298,9 @@ func Update(params ParamsUpdate) {
 				commitMessage,
 			)
 		}
-
 	}
+
+	log.Info("Done")
 }
 
 func calculateOwnerRepoFromGitUrl(gitUrl string) (owner string, repo string) {
