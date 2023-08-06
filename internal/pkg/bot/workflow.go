@@ -133,32 +133,33 @@ func Update(params ParamsUpdate) {
 		worktree, err = repository.Worktree()
 		common.CheckIfError(err)
 
-		// Reset Hard current worktree
-		log.Info("Hard-resetting current workdir ...")
-		err = worktree.Reset(&git.ResetOptions{
-			Mode: git.HardReset,
-		})
-		common.CheckIfError(err)
-
-		// Checkout default branch
-		log.Infof("Checkout branch %q ...", params.GitBranchFrom)
-		err = worktree.Checkout(&git.CheckoutOptions{
-			Branch: plumbing.NewBranchReferenceName(params.GitBranchFrom),
-		})
-		common.CheckIfError(err)
-
-		// Pull changes
-		err = worktree.Pull(&git.PullOptions{
-			Auth:              auth,
-			Depth:             1,
-			RecurseSubmodules: 0, // Do not clone submodules
-			RemoteName:        git.DefaultRemoteName,
-			SingleBranch:      false,
+		// Fetch all branches
+		log.Infof("Fetching from repository %q ...", params.GitUrl)
+		err = repository.Fetch(&git.FetchOptions{
+			Auth:      auth,
+			Depth:     1,
+			Force:     true,
+			RemoteURL: params.GitUrl,
+			Tags:      git.NoTags,
 		})
 		// Ignore "already up-to-date"
 		if !errors.Is(err, git.NoErrAlreadyUpToDate) {
 			common.CheckIfError(err)
 		}
+
+		// Fetch latest commit from branch
+		var ref *plumbing.Reference
+		ref, err = repository.Reference(plumbing.NewRemoteReferenceName(git.DefaultRemoteName, params.GitBranchFrom), true)
+		common.CheckIfError(err)
+		hash := ref.Hash()
+
+		// Reset Hard current worktree
+		log.Infof("Hard-resetting to the commit %s that refers to %q ...", hash, ref.Name())
+		err = worktree.Reset(&git.ResetOptions{
+			Commit: hash,
+			Mode:   git.HardReset,
+		})
+		common.CheckIfError(err)
 	}
 
 	// For each dependency
