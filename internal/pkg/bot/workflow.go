@@ -21,9 +21,11 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/containerd"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/k9s"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubeadm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/stern"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/gitea"
 	log "github.com/sirupsen/logrus"
@@ -166,9 +168,11 @@ func Update(params ParamsUpdate) {
 	dependencies := []dependency.Dependency{
 		&containerd.DependencyContainerd{},
 		&helm.DependencyHelm{},
+		&k9s.DependencyK9s{},
 		&kubeadm.DependencyKubeadm{},
 		&kubectx.DependencyKubectx{},
 		&nerdctl.DependencyNerdctl{},
+		&stern.DependencyStern{},
 	}
 
 	for _, d := range dependencies {
