@@ -91,3 +91,12 @@ func TestSetVersion(t *testing.T) {
 		t.Errorf("unexpected value, want %q, got %q", testFileNewVersion, string(c))
 	}
 }
+
+func TestGetCommitMessageFormat(t *testing.T) {
+	d := DependencyKubeadm{}
+	want := "rootfs: upgrade k8s to %s"
+	got := d.GetCommitMessageFormat()
+	if got != want {
+		t.Errorf("unexpected value, want %q, got %q", want, got)
+	}
+}

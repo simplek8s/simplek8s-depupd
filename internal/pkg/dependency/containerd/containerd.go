@@ -14,8 +14,10 @@ type DependencyContainerd struct {
 	dependency.Dependency
 }
 
+const Name string = "containerd"
+
 func (d *DependencyContainerd) Name() string {
-	return "containerd"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -41,4 +43,8 @@ func (d *DependencyContainerd) SetVersion(workdir string, version string) error 
 
 func (d *DependencyContainerd) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/containerd"}
+}
+
+func (d *DependencyContainerd) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

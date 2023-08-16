@@ -15,8 +15,10 @@ type DependencyKubeadm struct {
 	dependency.Dependency
 }
 
+const Name string = "k8s"
+
 func (d *DependencyKubeadm) Name() string {
-	return "k8s"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -53,4 +55,8 @@ func (d *DependencyKubeadm) SetVersion(workdir string, version string) error {
 
 func (d *DependencyKubeadm) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubeadm"}
+}
+
+func (d *DependencyKubeadm) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

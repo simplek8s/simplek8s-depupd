@@ -14,8 +14,10 @@ type DependencyHelm struct {
 	dependency.Dependency
 }
 
+const Name string = "helm"
+
 func (d *DependencyHelm) Name() string {
-	return "helm"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -41,4 +43,8 @@ func (d *DependencyHelm) SetVersion(workdir string, version string) error {
 
 func (d *DependencyHelm) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/helm"}
+}
+
+func (d *DependencyHelm) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

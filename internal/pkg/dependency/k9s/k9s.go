@@ -14,8 +14,10 @@ type DependencyK9s struct {
 	dependency.Dependency
 }
 
+const Name string = "k9s"
+
 func (d *DependencyK9s) Name() string {
-	return "k9s"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -41,4 +43,8 @@ func (d *DependencyK9s) SetVersion(workdir string, version string) error {
 
 func (d *DependencyK9s) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/k9s"}
+}
+
+func (d *DependencyK9s) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

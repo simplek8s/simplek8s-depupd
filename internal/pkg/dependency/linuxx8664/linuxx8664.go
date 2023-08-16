@@ -1,4 +1,4 @@
-package linux
+package linuxx8664
 
 import (
 	"bufio"
@@ -14,8 +14,10 @@ type DependencyLinux struct {
 	dependency.Dependency
 }
 
+const Name string = "linux"
+
 func (d *DependencyLinux) Name() string {
-	return "linux"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -74,4 +76,8 @@ func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 
 func (d *DependencyLinux) Files() []string {
 	return []string{"configs/simplek8s_pc_x86_64_efi_bios_defconfig"}
+}
+
+func (d *DependencyLinux) GetCommitMessageFormat() string {
+	return "x86-64: upgrade " + Name + " to %s"
 }

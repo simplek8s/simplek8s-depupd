@@ -53,11 +53,6 @@ var flagGitAuthorEmail = &cli.StringFlag{
 	Value:    "salvador.joseluis+bot.simplek8s-depdup@gmail.com",
 	Category: CATEGORY_GIT,
 }
-var flagGitCommitMessage = &cli.StringFlag{
-	Name:     "git-commit-message",
-	Value:    "rootfs: upgrade %s to %s",
-	Category: CATEGORY_GIT,
-}
 var flagGitKeyringFilename = &cli.StringFlag{
 	Name:     "git-keyring-filename",
 	Value:    "./private/bot.asc",

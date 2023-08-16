@@ -21,6 +21,7 @@ type Dependency interface {
 	FetchLatestVersion(params ParamsFetchLatestVersion) (string, error)
 	SetVersion(workdir string, version string) error
 	Files() []string
+	GetCommitMessageFormat() string
 }
 
 func FetchVersionFromFilenameByRegexp(filename string, rVersion *regexp.Regexp) (string, error) {

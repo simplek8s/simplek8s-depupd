@@ -14,8 +14,10 @@ type DependencyNerdctl struct {
 	dependency.Dependency
 }
 
+const Name string = "nerdctl"
+
 func (d *DependencyNerdctl) Name() string {
-	return "nerdctl"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -41,4 +43,8 @@ func (d *DependencyNerdctl) SetVersion(workdir string, version string) error {
 
 func (d *DependencyNerdctl) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/nerdctl"}
+}
+
+func (d *DependencyNerdctl) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

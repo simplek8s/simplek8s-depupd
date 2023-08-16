@@ -1,4 +1,4 @@
-package linux
+package linuxx8664
 
 import (
 	"bytes"
@@ -122,5 +122,14 @@ func TestSetVersion(t *testing.T) {
 	}
 	if !bytes.Equal(c, testFileNewVersion) {
 		t.Errorf("unexpected value, want %q, got %q", testFileNewVersion, string(c))
+	}
+}
+
+func TestGetCommitMessageFormat(t *testing.T) {
+	d := DependencyLinux{}
+	want := "x86-64: upgrade linux to %s"
+	got := d.GetCommitMessageFormat()
+	if got != want {
+		t.Errorf("unexpected value, want %q, got %q", want, got)
 	}
 }

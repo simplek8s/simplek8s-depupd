@@ -14,8 +14,10 @@ type DependencyStern struct {
 	dependency.Dependency
 }
 
+const Name string = "stern"
+
 func (d *DependencyStern) Name() string {
-	return "stern"
+	return Name
 }
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
@@ -41,4 +43,8 @@ func (d *DependencyStern) SetVersion(workdir string, version string) error {
 
 func (d *DependencyStern) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/stern"}
+}
+
+func (d *DependencyStern) GetCommitMessageFormat() string {
+	return "rootfs: upgrade " + Name + " to %s"
 }

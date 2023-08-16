@@ -24,7 +24,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/k9s"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubeadm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linux"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linuxx8664"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/stern"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
@@ -60,7 +60,6 @@ type ParamsUpdate struct {
 	GitSshPrivateFilename string
 	GitPassword           string
 	GitNewBranchPrefix    string
-	GitCommitMessage      string
 	GitKeyringFilename    string
 	GitKeyringPassphrase  string
 	GitAuthorName         string
@@ -168,7 +167,7 @@ func Update(params ParamsUpdate) {
 
 	// For each dependency
 	dependencies := []dependency.Dependency{
-		&linux.DependencyLinux{},
+		&linuxx8664.DependencyLinux{},
 		&containerd.DependencyContainerd{},
 		&helm.DependencyHelm{},
 		&k9s.DependencyK9s{},
@@ -179,7 +178,8 @@ func Update(params ParamsUpdate) {
 	}
 
 	for _, d := range dependencies {
-		log.Infof("Checking dependency %q ...", d.Name())
+		dn := d.Name()
+		log.Infof("Checking dependency %q ...", dn)
 
 		// Fetch commited dependency version
 		commitedVersion, err := d.FetchCommitedVersion(params.Workdir)
@@ -199,20 +199,20 @@ func Update(params ParamsUpdate) {
 		if newVersion.LessThanOrEqual(oldVersion) {
 			log.Infof(
 				"For %q same version fetched %q, skipping ...",
-				d.Name(),
+				dn,
 				commitedVersion,
 			)
 			continue
 		}
 		log.Infof(
 			"For %q commited version %q, new version %q fetched",
-			d.Name(),
+			dn,
 			commitedVersion,
 			latestVersion,
 		)
 
 		// Create new branch references
-		newBranchName := fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, d.Name(), newVersion)
+		newBranchName := fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, dn, newVersion)
 		newBranchReference := plumbing.NewBranchReferenceName(newBranchName)
 		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, newBranchName)
 
@@ -258,7 +258,7 @@ func Update(params ParamsUpdate) {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
 		}
-		commitMessage := fmt.Sprintf(params.GitCommitMessage, d.Name(), latestVersion)
+		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), latestVersion)
 		opts := &git.CommitOptions{
 			Author: &object.Signature{
 				Name:  params.GitAuthorName,
