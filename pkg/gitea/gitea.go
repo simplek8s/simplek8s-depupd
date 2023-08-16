@@ -107,7 +107,7 @@ func (g *Gitea) GetAllLabels(owner string, repo string, page *int, limit *int) (
 	return
 }
 
-func (g *Gitea) CreatePullRequest(owner string, repo string, body GiteaPullRequest) (err error) {
+func (g *Gitea) CreatePullRequest(owner string, repo string, body GiteaPullRequest) (r []byte, err error) {
 	// Create request body
 	b, err := json.Marshal(body)
 	if err != nil {
@@ -139,8 +139,7 @@ func (g *Gitea) CreatePullRequest(owner string, repo string, body GiteaPullReque
 		defer res.Body.Close()
 	}
 
-	response, _ := io.ReadAll(res.Body)
-	println(string(response))
+	r, _ = io.ReadAll(res.Body)
 
 	// Check response
 	if res.StatusCode != http.StatusCreated {

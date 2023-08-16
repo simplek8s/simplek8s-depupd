@@ -110,7 +110,6 @@ func Update(params ParamsUpdate) {
 			false,
 			&git.CloneOptions{
 				Auth:              auth,
-				Depth:             1,
 				RecurseSubmodules: 0, // Do not clone submodules
 				ReferenceName:     plumbing.NewBranchReferenceName(params.GitBranchFrom),
 				SingleBranch:      false,
@@ -139,7 +138,6 @@ func Update(params ParamsUpdate) {
 		log.Infof("Fetching from repository %q ...", params.GitUrl)
 		err = repository.Fetch(&git.FetchOptions{
 			Auth:      auth,
-			Depth:     1,
 			Force:     true,
 			RemoteURL: params.GitUrl,
 			Tags:      git.NoTags,
@@ -349,6 +347,8 @@ func pullRequestGitea(
 		Labels: []int64{labelId},
 		Title:  commitMessage,
 	}
-	err = g.CreatePullRequest(owner, repo, body)
+	var r []byte
+	r, err = g.CreatePullRequest(owner, repo, body)
+	log.WithField("r", string(r)).Debug()
 	common.CheckIfError(err)
 }
