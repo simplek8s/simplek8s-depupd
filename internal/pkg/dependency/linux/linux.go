@@ -1,0 +1,77 @@
+package linux
+
+import (
+	"bufio"
+	"fmt"
+	"net/http"
+	"path/filepath"
+	"regexp"
+
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+)
+
+type DependencyLinux struct {
+	dependency.Dependency
+}
+
+func (d *DependencyLinux) Name() string {
+	return "linux"
+}
+
+var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="(?P<version>\d+\.\d+\.\d+)"$`)
+
+func (d *DependencyLinux) FetchCommitedVersion(workdir string) (string, error) {
+	filename := filepath.Join(workdir, d.Files()[0])
+	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
+}
+
+var rs = map[string]*regexp.Regexp{
+	"major": regexp.MustCompile(`^VERSION = (?P<major>\d+)$`),
+	"minor": regexp.MustCompile(`^PATCHLEVEL = (?P<minor>\d+)$`),
+	"patch": regexp.MustCompile(`^SUBLEVEL = (?P<patch>\d+)$`),
+}
+
+func (d *DependencyLinux) FetchLatestVersion(_ dependency.ParamsFetchLatestVersion) (version string, err error) {
+	vs := map[string]string{
+		"major": "",
+		"minor": "",
+		"patch": "",
+	}
+	tag := "linux-rolling-lts"
+	url := fmt.Sprintf("https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain/Makefile?h=%s", tag)
+
+	var resp *http.Response
+	resp, err = http.Get(url)
+	if err != nil {
+		return
+	}
+	defer resp.Body.Close()
+
+	s := bufio.NewScanner(resp.Body)
+	for s.Scan() {
+		line := s.Text()
+
+		for k, r := range rs {
+			m := r.FindStringSubmatch(line)
+			if len(m) == len(r.SubexpNames()) {
+				vs[k] = m[r.SubexpIndex(k)]
+			}
+		}
+
+		if vs["major"] != "" && vs["minor"] != "" && vs["patch"] != "" {
+			break
+		}
+	}
+
+	version = fmt.Sprintf("%s.%s.%s", vs["major"], vs["minor"], vs["patch"])
+	return
+}
+
+func (d *DependencyLinux) SetVersion(workdir string, version string) error {
+	filename := filepath.Join(workdir, d.Files()[0])
+	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE=\"%s\"\n", version))
+}
+
+func (d *DependencyLinux) Files() []string {
+	return []string{"configs/simplek8s_pc_x86_64_efi_bios_defconfig"}
+}
