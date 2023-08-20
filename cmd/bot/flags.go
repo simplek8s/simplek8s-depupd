@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/urfave/cli/v2"
@@ -107,7 +108,7 @@ var (
 var (
 	flagPullRequestType = &cli.StringFlag{
 		Action: func(c *cli.Context, v string) error {
-			if !common.IsStringInList(v, PULLREQUEST_TYPES) {
+			if !slices.Contains(PULLREQUEST_TYPES, v) {
 				return fmt.Errorf("%s not valid, must be one of %q", v, PULLREQUEST_TYPES)
 			}
 			return nil
