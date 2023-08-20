@@ -22,88 +22,120 @@ var (
 	PULLREQUEST_TYPES = []string{PULLREQUEST_TYPE_NONE, PULLREQUEST_TYPE_GITEA}
 )
 
-var flagWorkdir = &cli.StringFlag{
-	Name:    "workdir",
-	Value:   "./workdir",
-	EnvVars: []string{"BOT_DEPUPD_WORKDIR"},
-}
-var flagGitUsername = &cli.StringFlag{
-	Name:     "git-username",
-	Value:    "simplek8s-bot-depupd",
-	EnvVars:  []string{"BOT_DEPUPD_GIT_USERNAME"},
-	Category: CATEGORY_GIT,
-}
-var flagGitPassword = &cli.StringFlag{
-	Name:     "git-password",
-	EnvVars:  []string{"BOT_DEPUPD_GIT_PASSWORD"},
-	Category: CATEGORY_GIT,
-	FilePath: "./private/passwd",
-}
-var flagGitSshPrivateFilename = &cli.StringFlag{
-	Name:     "git-ssh-private-filename",
-	Category: CATEGORY_GIT,
-}
-var flagGitAuthorName = &cli.StringFlag{
-	Name:     "git-author-name",
-	Value:    "Bot SimpleK8s-DepUpd",
-	Category: CATEGORY_GIT,
-}
-var flagGitAuthorEmail = &cli.StringFlag{
-	Name:     "git-author-email",
-	Value:    "salvador.joseluis+bot.simplek8s-depdup@gmail.com",
-	Category: CATEGORY_GIT,
-}
-var flagGitKeyringFilename = &cli.StringFlag{
-	Name:     "git-keyring-filename",
-	Value:    "./private/bot.asc",
-	EnvVars:  []string{"BOT_DEPUPD_GIT_KEYRING_FILENAME"},
-	Category: CATEGORY_GIT,
-}
-var flagGitKeyringPassphrase = &cli.StringFlag{
-	Name:     "git-keyring-passphrase",
-	Category: CATEGORY_GIT,
-}
-var flagGitUrl = &cli.StringFlag{
-	Name: "git-url",
-	//Value: "ssh://git@example.org/simplek8s/simplek8s-buildroot.git",
-	Value:    "https://git.example.org/simplek8s/simplek8s-buildroot.git",
-	Category: CATEGORY_GIT,
-}
-var flagGitBranchFrom = &cli.StringFlag{
-	Name:     "git-branch-from",
-	Value:    "main",
-	Category: CATEGORY_GIT,
-}
-var flagGitNewBranchPrefix = &cli.StringFlag{
-	Name:     "git-new-branch-prefix",
-	Value:    "depupd/",
-	Category: CATEGORY_GIT,
-}
+// Path flags
+var (
+	flagWorkdir = &cli.StringFlag{
+		EnvVars: []string{"BOT_DEPUPD_WORKDIR"},
+		Name:    "workdir",
+		Value:   "./workdir",
+	}
+)
 
-var flagPullRequestType = &cli.StringFlag{
-	Name:     "pullrequest-type",
-	Value:    "none",
-	Category: CATEGORY_PULLREQUEST,
-	Usage:    `Could be "none" or "gitea"`,
-	Action: func(c *cli.Context, v string) error {
-		if !common.IsStringInList(v, PULLREQUEST_TYPES) {
-			return fmt.Errorf("%s not valid, must be one of %q", v, PULLREQUEST_TYPES)
-		}
-		return nil
-	},
-}
-var flagPullRequestEndpoint = &cli.StringFlag{
-	Name:     "pullrequest-endpoint",
-	Value:    "https://git.example.org/api/v1/",
-	Category: CATEGORY_PULLREQUEST,
-}
+// GIT flags
+var (
+	flagGitUsername = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_USERNAME"},
+		Name:     "git-username",
+		Value:    "simplek8s-bot-depupd",
+	}
 
-var flagApiGithubToken = &cli.StringFlag{
-	Name:     "github-token",
-	Usage:    "Authenticated requests get a higher rate limit",
-	EnvVars:  []string{"BOT_DEPUPD_API_GITHUB_TOKEN"},
-	Category: CATEGORY_API,
-}
+	flagGitPassword = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_PASSWORD"},
+		FilePath: "./private/passwd",
+		Name:     "git-password",
+	}
+
+	flagGitSshPrivateFilename = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_SSH_PRIVATE_FILENAME"},
+		Name:     "git-ssh-private-filename",
+	}
+
+	flagGitAuthorName = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_AUTHOR_NAME"},
+		Name:     "git-author-name",
+		Value:    "Bot SimpleK8s-DepUpd",
+	}
+
+	flagGitAuthorEmail = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_AUTHOR_EMAIL"},
+		Name:     "git-author-email",
+		Value:    "salvador.joseluis+bot.simplek8s-depdup@gmail.com",
+	}
+
+	flagGitKeyringFilename = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_KEYRING_FILENAME"},
+		Name:     "git-keyring-filename",
+		Value:    "./private/bot.asc",
+	}
+
+	flagGitKeyringPassphrase = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_KEYRING_PASSPHRASE"},
+		Name:     "git-keyring-passphrase",
+	}
+
+	flagGitUrl = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_URL"},
+		Name:     "git-url",
+		//Value: "ssh://git@example.org/simplek8s/simplek8s-buildroot.git",
+		Value: "https://git.example.org/simplek8s/simplek8s-buildroot.git",
+	}
+
+	flagGitBranchFrom = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_BRANCH_FROM"},
+		Name:     "git-branch-from",
+		Value:    "main",
+	}
+
+	flagGitNewBranchPrefix = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_NEW_BRANCH_PREFIX"},
+		Name:     "git-new-branch-prefix",
+		Value:    "depupd/",
+	}
+)
+
+// Pull Request flags
+var (
+	flagPullRequestType = &cli.StringFlag{
+		Action: func(c *cli.Context, v string) error {
+			if !common.IsStringInList(v, PULLREQUEST_TYPES) {
+				return fmt.Errorf("%s not valid, must be one of %q", v, PULLREQUEST_TYPES)
+			}
+			return nil
+		},
+		Category: CATEGORY_PULLREQUEST,
+		EnvVars:  []string{"BOT_DEPUPD_PULLREQUEST_TYPE"},
+		Name:     "pullrequest-type",
+		Usage:    `Could be "none" or "gitea"`,
+		Value:    "none",
+	}
+
+	flagPullRequestEndpoint = &cli.StringFlag{
+		Category: CATEGORY_PULLREQUEST,
+		EnvVars:  []string{"BOT_DEPUPD_PULLREQUEST_ENDPOINT"},
+		Name:     "pullrequest-endpoint",
+		Value:    "https://git.example.org/api/v1/",
+	}
+)
+
+// API flags
+var (
+	flagApiGithubToken = &cli.StringFlag{
+		Category: CATEGORY_API,
+		EnvVars:  []string{"BOT_DEPUPD_API_GITHUB_TOKEN"},
+		Name:     "github-token",
+		Usage:    "Authenticated requests get a higher rate limit",
+	}
+)
 
 func init() {
 	wd, err := os.Getwd()
