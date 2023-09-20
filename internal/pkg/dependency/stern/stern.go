@@ -28,7 +28,7 @@ func (d *DependencyStern) FetchCommitedVersion(workdir string) (string, error) {
 }
 
 func (d *DependencyStern) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
-	version, err := github.FetchGithubLatestTagName("stern/stern", &params.GithubToken)
+	version, err := github.FetchLatestTagName("stern/stern", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
 		version = version[1:]

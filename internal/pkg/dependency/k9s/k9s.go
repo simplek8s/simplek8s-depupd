@@ -28,7 +28,7 @@ func (d *DependencyK9s) FetchCommitedVersion(workdir string) (string, error) {
 }
 
 func (d *DependencyK9s) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
-	version, err := github.FetchGithubLatestTagName("derailed/k9s", &params.GithubToken)
+	version, err := github.FetchLatestTagName("derailed/k9s", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
 		version = version[1:]

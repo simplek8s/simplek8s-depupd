@@ -28,7 +28,7 @@ func (d *DependencyHelm) FetchCommitedVersion(workdir string) (string, error) {
 }
 
 func (d *DependencyHelm) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
-	version, err := github.FetchGithubLatestTagName("helm/helm", &params.GithubToken)
+	version, err := github.FetchLatestTagName("helm/helm", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
 		version = version[1:]

@@ -28,7 +28,7 @@ func (d *DependencyNerdctl) FetchCommitedVersion(workdir string) (string, error)
 }
 
 func (d *DependencyNerdctl) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
-	version, err := github.FetchGithubLatestTagName("containerd/nerdctl", &params.GithubToken)
+	version, err := github.FetchLatestTagName("containerd/nerdctl", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
 		version = version[1:]

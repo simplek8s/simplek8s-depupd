@@ -28,7 +28,7 @@ func (d *DependencyKubectx) FetchCommitedVersion(workdir string) (string, error)
 }
 
 func (d *DependencyKubectx) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
-	version, err := github.FetchGithubLatestTagName("ahmetb/kubectx", &params.GithubToken)
+	version, err := github.FetchLatestTagName("ahmetb/kubectx", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
 		version = version[1:]
