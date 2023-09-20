@@ -82,15 +82,99 @@ type GithubLatestRelease struct {
 	Reactions       GithubReactions `json:"reactions"`
 }
 
-func FetchGithubLatestTagName(project string, token *string) (tagName string, err error) {
+type GithubRefObject struct {
+	Sha  string `json:"sha"`
+	Type string `json:"type"`
+	Url  string `json:"url"`
+}
+
+type GithubRef struct {
+	Ref    string          `json:"ref"`
+	NodeId string          `json:"node_id"`
+	Url    string          `json:"url"`
+	Object GithubRefObject `json:"object"`
+}
+
+type GithubTagger struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+	Date  string `json:"date"`
+}
+
+type GithubVerification struct {
+	Verified  bool   `json:"verification"`
+	Reason    string `json:"reason"`
+	Signature string `json:"signature"`
+	Payload   string `json:"payload"`
+}
+
+type GithubTag struct {
+	NodeId       string             `json:"node_id"`
+	Sha          string             `json:"sha"`
+	Url          string             `json:"url"`
+	Tagger       GithubTagger       `json:"tagger"`
+	Object       GithubRefObject    `json:"object"`
+	Tag          string             `json:"tag"`
+	Message      string             `json:"message"`
+	Verification GithubVerification `json:"verification"`
+}
+
+func FetchLatestTagName(project string, token *string) (tagName string, err error) {
 	url := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", project)
 
-	var request *http.Request
-	request, err = http.NewRequest(http.MethodGet, url, nil)
+	release := &GithubLatestRelease{}
+	if err := httpGetToObject(url, token, release); err != nil {
+		return "", err
+	}
+
+	tagName = release.TagName
+	return
+}
+
+func FetchHashFromTagHash(project string, tagHash string, token *string) (hash string, err error) {
+	url := fmt.Sprintf("https://api.github.com/repos/%s/git/tags/%s", project, tagHash)
+
+	tagObj := &GithubTag{}
+	if err := httpGetToObject(url, token, tagObj); err != nil {
+		return "", err
+	}
+
+	if tagObj.Object.Type == "commit" {
+		hash = tagObj.Object.Sha
+		return
+	} else {
+		err = fmt.Errorf("unknown ref type %s", tagObj.Object.Type)
+		return
+	}
+}
+
+// ref could be "tags/<tag name>" for tags or "heads/<branch name>" for branches
+func FetchHash(project string, ref string, token *string) (hash string, err error) {
+	url := fmt.Sprintf("https://api.github.com/repos/%s/git/ref/%s", project, ref)
+
+	refObj := &GithubRef{}
+	if err := httpGetToObject(url, token, refObj); err != nil {
+		return "", err
+	}
+
+	if refObj.Object.Type == "commit" {
+		hash = refObj.Object.Sha
+		return
+	} else if refObj.Object.Type == "tag" {
+		hash, err = FetchHashFromTagHash(project, refObj.Object.Sha, token)
+		return
+	} else {
+		err = fmt.Errorf("unknown ref type %s", refObj.Object.Type)
+		return
+	}
+}
+
+func httpGetToObject(url string, bearer *string, v any) error {
+	request, err := http.NewRequest(http.MethodGet, url, nil)
 	common.CheckIfError(err)
 
-	if token != nil && len(*token) > 0 {
-		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *token))
+	if bearer != nil && len(*bearer) > 0 {
+		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *bearer))
 	}
 
 	var response *http.Response
@@ -104,14 +188,12 @@ func FetchGithubLatestTagName(project string, token *string) (tagName string, er
 			r, _ := io.ReadAll(response.Body)
 			return string(r)
 		}()).Error(err)
-		return
+		return err
 	}
 
-	release := &GithubLatestRelease{}
-	err = json.NewDecoder(response.Body).Decode(release)
+	err = json.NewDecoder(response.Body).Decode(v)
 	common.CheckIfError(err)
-	log.Debug(release)
+	log.Debug(v)
 
-	tagName = release.TagName
-	return
+	return nil
 }
