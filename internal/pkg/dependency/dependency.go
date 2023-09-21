@@ -8,20 +8,32 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/hashicorp/go-version"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
-type ParamsFetchLatestVersion struct {
+type Params struct {
+	Workdir     string
 	GithubToken string
 }
 
 type Dependency interface {
 	Name() string
-	FetchCommitedVersion(workdir string) (string, error)
-	FetchLatestVersion(params ParamsFetchLatestVersion) (string, error)
+	IsUpdateAvailable(params Params) (updateAvailable bool, currentVersion string, newVersion string, err error)
+	FetchCommitedVersion(params Params) (string, error)
+	FetchLatestVersion(params Params) (string, error)
 	SetVersion(workdir string, version string) error
 	Files() []string
 	GetCommitMessageFormat() string
+}
+
+// Returns true if newVersion is newest than currentVersion
+func CompareVersions(currentVersion string, newVersion string) bool {
+	o, err := version.NewVersion(currentVersion)
+	common.CheckIfError(err)
+	n, err := version.NewVersion(newVersion)
+	common.CheckIfError(err)
+	return n.GreaterThan(o)
 }
 
 func FetchVersionFromFilenameByRegexp(filename string, rVersion *regexp.Regexp) (string, error) {

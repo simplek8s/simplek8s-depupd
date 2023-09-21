@@ -24,6 +24,7 @@ func main() {
 		Usage: "Creates new pull requests when a dependency is updated.",
 		Flags: []cli.Flag{
 			flagWorkdir,
+			flagGitDoNotPush,
 			flagGitUsername,
 			flagGitPassword,
 			flagGitSshPrivateFilename,
@@ -41,6 +42,7 @@ func main() {
 		Action: func(cCtx *cli.Context) error {
 			bot.Update(bot.ParamsUpdate{
 				Workdir:               cCtx.String(flagWorkdir.Name),
+				GitDoNotPush:          cCtx.Bool(flagGitDoNotPush.Name),
 				GitUrl:                cCtx.String(flagGitUrl.Name),
 				GitBranchFrom:         cCtx.String(flagGitBranchFrom.Name),
 				GitUsername:           cCtx.String(flagGitUsername.Name),

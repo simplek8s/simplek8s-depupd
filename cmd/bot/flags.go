@@ -34,6 +34,13 @@ var (
 
 // GIT flags
 var (
+	flagGitDoNotPush = &cli.BoolFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_DONOTPUSH"},
+		Name:     "git-donotpush",
+		Value:    false,
+	}
+
 	flagGitUsername = &cli.StringFlag{
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_USERNAME"},

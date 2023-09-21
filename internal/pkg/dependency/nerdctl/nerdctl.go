@@ -22,12 +22,12 @@ func (d *DependencyNerdctl) Name() string {
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyNerdctl) FetchCommitedVersion(workdir string) (string, error) {
-	filename := filepath.Join(workdir, d.Files()[0])
+func (d *DependencyNerdctl) FetchCommitedVersion(params dependency.Params) (string, error) {
+	filename := filepath.Join(params.Workdir, d.Files()[0])
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-func (d *DependencyNerdctl) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
+func (d *DependencyNerdctl) FetchLatestVersion(params dependency.Params) (string, error) {
 	version, err := github.FetchLatestTagName("containerd/nerdctl", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
@@ -47,4 +47,17 @@ func (d *DependencyNerdctl) Files() []string {
 
 func (d *DependencyNerdctl) GetCommitMessageFormat() string {
 	return "rootfs: upgrade " + Name + " to %s"
+}
+
+func (d *DependencyNerdctl) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
+	// Fetch commited dependency version
+	currentVersion, err = d.FetchCommitedVersion(params)
+	common.CheckIfError(err)
+
+	// Fetch latest online dependency version
+	newVersion, err = d.FetchLatestVersion(params)
+	common.CheckIfError(err)
+
+	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+	return
 }

@@ -14,7 +14,7 @@ import (
 func TestName(t *testing.T) {
 	d := DependencyLinux{}
 
-	want := "linux"
+	want := "linux-x86_64"
 	got := d.Name()
 
 	if got != want {
@@ -35,7 +35,7 @@ func TestFiles(t *testing.T) {
 func TestFetchLatestVersion(t *testing.T) {
 	d := DependencyLinux{}
 
-	version, err := d.FetchLatestVersion(dependency.ParamsFetchLatestVersion{})
+	version, err := d.FetchLatestVersion(dependency.Params{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,9 @@ func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyLinux{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
-	version, err := d.FetchCommitedVersion(workdir)
+	version, err := d.FetchCommitedVersion(dependency.Params{
+		Workdir: workdir,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

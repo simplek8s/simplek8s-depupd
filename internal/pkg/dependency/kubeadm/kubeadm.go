@@ -23,12 +23,12 @@ func (d *DependencyKubeadm) Name() string {
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyKubeadm) FetchCommitedVersion(workdir string) (string, error) {
-	filename := filepath.Join(workdir, d.Files()[0])
+func (d *DependencyKubeadm) FetchCommitedVersion(params dependency.Params) (string, error) {
+	filename := filepath.Join(params.Workdir, d.Files()[0])
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-func (d *DependencyKubeadm) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (version string, err error) {
+func (d *DependencyKubeadm) FetchLatestVersion(params dependency.Params) (version string, err error) {
 	url := "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
 	resp, err := http.Get(url)
 	common.CheckIfError(err)
@@ -59,4 +59,17 @@ func (d *DependencyKubeadm) Files() []string {
 
 func (d *DependencyKubeadm) GetCommitMessageFormat() string {
 	return "rootfs: upgrade " + Name + " to %s"
+}
+
+func (d *DependencyKubeadm) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
+	// Fetch commited dependency version
+	currentVersion, err = d.FetchCommitedVersion(params)
+	common.CheckIfError(err)
+
+	// Fetch latest online dependency version
+	newVersion, err = d.FetchLatestVersion(params)
+	common.CheckIfError(err)
+
+	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+	return
 }

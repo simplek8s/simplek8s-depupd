@@ -8,13 +8,14 @@ import (
 	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
 type DependencyLinux struct {
 	dependency.Dependency
 }
 
-const Name string = "linux"
+const Name string = "linux-x86_64"
 
 func (d *DependencyLinux) Name() string {
 	return Name
@@ -22,8 +23,8 @@ func (d *DependencyLinux) Name() string {
 
 var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyLinux) FetchCommitedVersion(workdir string) (string, error) {
-	filename := filepath.Join(workdir, d.Files()[0])
+func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (string, error) {
+	filename := filepath.Join(params.Workdir, d.Files()[0])
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
@@ -33,7 +34,7 @@ var rs = map[string]*regexp.Regexp{
 	"patch": regexp.MustCompile(`^SUBLEVEL = (?P<patch>\d+)$`),
 }
 
-func (d *DependencyLinux) FetchLatestVersion(_ dependency.ParamsFetchLatestVersion) (version string, err error) {
+func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version string, err error) {
 	vs := map[string]string{
 		"major": "",
 		"minor": "",
@@ -44,9 +45,7 @@ func (d *DependencyLinux) FetchLatestVersion(_ dependency.ParamsFetchLatestVersi
 
 	var resp *http.Response
 	resp, err = http.Get(url)
-	if err != nil {
-		return
-	}
+	common.CheckIfError(err)
 	defer resp.Body.Close()
 
 	s := bufio.NewScanner(resp.Body)
@@ -80,4 +79,17 @@ func (d *DependencyLinux) Files() []string {
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {
 	return "x86-64: upgrade " + Name + " to %s"
+}
+
+func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
+	// Fetch commited dependency version
+	currentVersion, err = d.FetchCommitedVersion(params)
+	common.CheckIfError(err)
+
+	// Fetch latest online dependency version
+	newVersion, err = d.FetchLatestVersion(params)
+	common.CheckIfError(err)
+
+	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+	return
 }

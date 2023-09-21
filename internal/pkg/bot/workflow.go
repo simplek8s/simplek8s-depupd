@@ -17,7 +17,6 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
-	"github.com/hashicorp/go-version"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/containerd"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
@@ -54,6 +53,7 @@ func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.En
 
 type ParamsUpdate struct {
 	Workdir               string
+	GitDoNotPush          bool
 	GitUrl                string
 	GitBranchFrom         string
 	GitUsername           string
@@ -181,34 +181,25 @@ func Update(params ParamsUpdate) {
 		dn := d.Name()
 		log.Infof("Checking dependency %q ...", dn)
 
-		// Fetch commited dependency version
-		commitedVersion, err := d.FetchCommitedVersion(params.Workdir)
-		common.CheckIfError(err)
-
-		// Fetch latest online dependency version
-		latestVersion, err := d.FetchLatestVersion(dependency.ParamsFetchLatestVersion{
+		// Skip dependency if latest online dependency version is not newest than commited
+		updateAvailable, currentVersion, newVersion, err := d.IsUpdateAvailable(dependency.Params{
+			Workdir:     params.Workdir,
 			GithubToken: params.ApiGithubToken,
 		})
 		common.CheckIfError(err)
-
-		// Continue if latest online dependency version is not newest than commited
-		oldVersion, err := version.NewVersion(commitedVersion)
-		common.CheckIfError(err)
-		newVersion, err := version.NewVersion(latestVersion)
-		common.CheckIfError(err)
-		if newVersion.LessThanOrEqual(oldVersion) {
+		if !updateAvailable {
 			log.Infof(
 				"For %q same version fetched %q, skipping ...",
 				dn,
-				commitedVersion,
+				currentVersion,
 			)
 			continue
 		}
 		log.Infof(
 			"For %q commited version %q, new version %q fetched",
 			dn,
-			commitedVersion,
-			latestVersion,
+			currentVersion,
+			newVersion,
 		)
 
 		// Create new branch references
@@ -249,7 +240,7 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 
 		// Set new dependency version
-		err = d.SetVersion(params.Workdir, latestVersion)
+		err = d.SetVersion(params.Workdir, newVersion)
 		common.CheckIfError(err)
 
 		// Commit changes
@@ -258,7 +249,7 @@ func Update(params ParamsUpdate) {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
 		}
-		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), latestVersion)
+		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
 		opts := &git.CommitOptions{
 			Author: &object.Signature{
 				Name:  params.GitAuthorName,
@@ -279,15 +270,18 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 
 		// Push to remote repository
-		log.Infof("Pushing to repository %q ...", params.GitUrl)
-		err = repository.Push(&git.PushOptions{
-			RemoteName: git.DefaultRemoteName,
-			Auth:       auth,
-		})
-		common.CheckIfError(err)
+		if params.GitDoNotPush {
+			log.Infoln("Skipping git push because args")
+		} else {
+			log.Infof("Pushing to repository %q ...", params.GitUrl)
+			err = repository.Push(&git.PushOptions{
+				RemoteName: git.DefaultRemoteName,
+				Auth:       auth,
+			})
+			common.CheckIfError(err)
+		}
 
 		// Pull request
-
 		switch params.PullRequestType {
 		case "gitea":
 			log.Infof(

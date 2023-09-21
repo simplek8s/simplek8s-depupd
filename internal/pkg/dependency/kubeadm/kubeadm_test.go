@@ -34,7 +34,7 @@ func TestFiles(t *testing.T) {
 func TestFetchLatestVersion(t *testing.T) {
 	d := DependencyKubeadm{}
 
-	version, err := d.FetchLatestVersion(dependency.ParamsFetchLatestVersion{})
+	version, err := d.FetchLatestVersion(dependency.Params{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,9 @@ func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyKubeadm{}
 	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
 
-	version, err := d.FetchCommitedVersion(workdir)
+	version, err := d.FetchCommitedVersion(dependency.Params{
+		Workdir: workdir,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

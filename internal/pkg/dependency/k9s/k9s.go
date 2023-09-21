@@ -22,12 +22,12 @@ func (d *DependencyK9s) Name() string {
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyK9s) FetchCommitedVersion(workdir string) (string, error) {
-	filename := filepath.Join(workdir, d.Files()[0])
+func (d *DependencyK9s) FetchCommitedVersion(params dependency.Params) (string, error) {
+	filename := filepath.Join(params.Workdir, d.Files()[0])
 	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
 }
 
-func (d *DependencyK9s) FetchLatestVersion(params dependency.ParamsFetchLatestVersion) (string, error) {
+func (d *DependencyK9s) FetchLatestVersion(params dependency.Params) (string, error) {
 	version, err := github.FetchLatestTagName("derailed/k9s", &params.GithubToken)
 	common.CheckIfError(err)
 	if string(version[0]) == "v" {
@@ -47,4 +47,17 @@ func (d *DependencyK9s) Files() []string {
 
 func (d *DependencyK9s) GetCommitMessageFormat() string {
 	return "rootfs: upgrade " + Name + " to %s"
+}
+
+func (d *DependencyK9s) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
+	// Fetch commited dependency version
+	currentVersion, err = d.FetchCommitedVersion(params)
+	common.CheckIfError(err)
+
+	// Fetch latest online dependency version
+	newVersion, err = d.FetchLatestVersion(params)
+	common.CheckIfError(err)
+
+	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+	return
 }
