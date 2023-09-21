@@ -129,7 +129,7 @@ func TestSetVersion(t *testing.T) {
 
 func TestGetCommitMessageFormat(t *testing.T) {
 	d := DependencyLinux{}
-	want := "x86-64: upgrade linux to %s"
+	want := "linux: upgrade linux-x86_64 to %s"
 	got := d.GetCommitMessageFormat()
 	if got != want {
 		t.Errorf("unexpected value, want %q, got %q", want, got)

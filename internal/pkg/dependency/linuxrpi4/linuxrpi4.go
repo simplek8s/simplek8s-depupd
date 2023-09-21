@@ -51,7 +51,7 @@ func (d *DependencyLinux) Files() []string {
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {
-	return "rpi4: upgrade " + Name + " to %s"
+	return "linux: upgrade " + Name + " to %s"
 }
 
 func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
