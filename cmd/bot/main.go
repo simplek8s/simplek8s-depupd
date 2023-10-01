@@ -13,7 +13,7 @@ import (
 var Version string
 
 func main() {
-	if debug, _ := strconv.ParseBool(common.GetEnv("DEBUG", "false")); debug || common.IsCmdlineDebug() {
+	if debug, _ := strconv.ParseBool(common.GetEnv("DEBUG", "false")); debug {
 		log.SetLevel(log.DebugLevel)
 		log.SetReportCaller(true)
 	}

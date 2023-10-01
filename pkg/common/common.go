@@ -3,7 +3,6 @@ package common
 import (
 	"errors"
 	"os"
-	"regexp"
 
 	log "github.com/sirupsen/logrus"
 )
@@ -25,15 +24,4 @@ func GetEnv(key, fallback string) string {
 		return value
 	}
 	return fallback
-}
-
-func IsCmdlineDebug() bool {
-	if cmdlineContent, err := os.ReadFile("/proc/cmdline"); err != nil {
-		log.Debug(err)
-	} else if match, err := regexp.Match(`\s*debug\s*`, cmdlineContent); err != nil {
-		log.Debug(err)
-	} else if match {
-		return true
-	}
-	return false
 }
