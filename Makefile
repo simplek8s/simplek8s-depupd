@@ -49,7 +49,6 @@ clean:
 .PHONY: publish
 publish:
 	docker buildx build \
-		-f Containerfile \
 		--platform linux/amd64,linux/arm64 \
 		--push \
 		-t registry.example.org/simplek8s/${BINARY_NAME} \
