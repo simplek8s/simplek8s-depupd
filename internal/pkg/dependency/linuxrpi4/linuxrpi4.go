@@ -1,7 +1,9 @@
 package linuxrpi4
 
 import (
+	"bufio"
 	"fmt"
+	"net/http"
 	"path/filepath"
 	"regexp"
 
@@ -30,11 +32,11 @@ func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (string
 	return hash, nil
 }
 
-func (d *DependencyLinux) FetchLatestVersion(p dependency.Params) (version string, err error) {
+func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version string, err error) {
 	project := "raspberrypi/linux"
 	branch := "rpi-6.1.y"
 
-	hash, err := github.FetchHash(project, "heads/"+branch, &p.GithubToken)
+	hash, err := github.FetchHash(project, "heads/"+branch, &params.GithubToken)
 	common.CheckIfError(err)
 
 	return hash, nil
@@ -54,15 +56,65 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 	return "linux: upgrade " + Name + " to %s"
 }
 
-func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
+// Only compare kernel versions from hashes, in order to
+// reduce pull requests.
+func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentHash string, newHash string, err error) {
 	// Fetch commited dependency version
-	currentVersion, err = d.FetchCommitedVersion(params)
+	currentHash, err = d.FetchCommitedVersion(params)
 	common.CheckIfError(err)
+	currentVersion := GetKernelVersionFromHash(currentHash, &params.GithubToken)
 
 	// Fetch latest online dependency version
-	newVersion, err = d.FetchLatestVersion(params)
+	newHash, err = d.FetchLatestVersion(params)
+	common.CheckIfError(err)
+	newVersion := GetKernelVersionFromHash(newHash, &params.GithubToken)
+
+	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+	return
+}
+
+var rs = map[string]*regexp.Regexp{
+	"major": regexp.MustCompile(`^VERSION = (?P<major>\d+)$`),
+	"minor": regexp.MustCompile(`^PATCHLEVEL = (?P<minor>\d+)$`),
+	"patch": regexp.MustCompile(`^SUBLEVEL = (?P<patch>\d+)$`),
+}
+
+func GetKernelVersionFromHash(hash string, githubToken *string) string {
+	vs := map[string]string{
+		"major": "",
+		"minor": "",
+		"patch": "",
+	}
+	url := fmt.Sprintf("https://raw.githubusercontent.com/raspberrypi/linux/%s/Makefile", hash)
+
+	request, err := http.NewRequest(http.MethodGet, url, nil)
 	common.CheckIfError(err)
 
-	updateAvailable = currentVersion != newVersion
-	return
+	if githubToken != nil && len(*githubToken) > 0 {
+		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *githubToken))
+	}
+
+	var resp *http.Response
+	resp, err = http.Get(url)
+	common.CheckIfError(err)
+	defer resp.Body.Close()
+
+	s := bufio.NewScanner(resp.Body)
+	for s.Scan() {
+		line := s.Text()
+
+		for k, r := range rs {
+			m := r.FindStringSubmatch(line)
+			if len(m) == len(r.SubexpNames()) {
+				vs[k] = m[r.SubexpIndex(k)]
+			}
+		}
+
+		if vs["major"] != "" && vs["minor"] != "" && vs["patch"] != "" {
+			break
+		}
+	}
+
+	version := fmt.Sprintf("%s.%s.%s", vs["major"], vs["minor"], vs["patch"])
+	return version
 }
