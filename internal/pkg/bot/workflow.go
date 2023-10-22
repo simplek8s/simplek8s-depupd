@@ -191,14 +191,15 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 		if !updateAvailable {
 			log.Infof(
-				"For %q same version fetched %q, skipping ...",
+				"%q: update is NOT available, commited version %q, new version %q, skipping ...",
 				dn,
 				currentVersion,
+				newVersion,
 			)
 			continue
 		}
 		log.Infof(
-			"For %q commited version %q, new version %q fetched",
+			"%q: update IS available, commited version %q, new version %q",
 			dn,
 			currentVersion,
 			newVersion,
