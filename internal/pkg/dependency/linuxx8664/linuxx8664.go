@@ -74,7 +74,7 @@ func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyLinux) Files() []string {
-	return []string{"configs/simplek8s_pc_x86_64_efi_bios_defconfig"}
+	return []string{"configs/simplek8s_pc_x86_64_efi_bios.defconfig"}
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {

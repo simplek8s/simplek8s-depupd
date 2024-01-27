@@ -49,7 +49,7 @@ func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyLinux) Files() []string {
-	return []string{"configs/simplek8s_raspberrypi4_64_defconfig"}
+	return []string{"configs/simplek8s_raspberrypi4_64.defconfig"}
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {

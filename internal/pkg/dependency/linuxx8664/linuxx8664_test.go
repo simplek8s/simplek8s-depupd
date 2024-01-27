@@ -23,7 +23,7 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"configs/simplek8s_pc_x86_64_efi_bios_defconfig"}
+	want := []string{"configs/simplek8s_pc_x86_64_efi_bios.defconfig"}
 	d := DependencyLinux{}
 	got := d.Files()
 
