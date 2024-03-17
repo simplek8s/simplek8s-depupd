@@ -73,16 +73,20 @@ BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(CONFIG_DIR)/linux.defconfig"
 
 func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyLinux{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
+		d.Files()[0]: testFileCurrentVersion,
+	})
 
-	version, err := d.FetchCommitedVersion(dependency.Params{
+	versions, err := d.FetchCommitedVersion(dependency.Params{
 		Workdir: workdir,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if version != testCurrentVersion {
-		t.Fatalf("got %q, want %q", version, testCurrentVersion)
+	for _, version := range versions {
+		if version != testCurrentVersion {
+			t.Fatalf("got %q, want %q", version, testCurrentVersion)
+		}
 	}
 }
 
@@ -113,7 +117,9 @@ BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(CONFIG_DIR)/linux.defconfig"
 
 func TestSetVersion(t *testing.T) {
 	d := DependencyLinux{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
+		d.Files()[0]: testFileCurrentVersion,
+	})
 
 	if err := d.SetVersion(workdir, testNewVersion); err != nil {
 		t.Error(err)

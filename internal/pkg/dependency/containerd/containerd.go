@@ -22,9 +22,8 @@ func (d *DependencyContainerd) Name() string {
 
 var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyContainerd) FetchCommitedVersion(params dependency.Params) (string, error) {
-	filename := filepath.Join(params.Workdir, d.Files()[0])
-	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
+func (d *DependencyContainerd) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
 }
 
 func (d *DependencyContainerd) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -51,13 +50,18 @@ func (d *DependencyContainerd) GetCommitMessageFormat() string {
 
 func (d *DependencyContainerd) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch commited dependency version
-	currentVersion, err = d.FetchCommitedVersion(params)
+	currentVersions, err := d.FetchCommitedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
 	common.CheckIfError(err)
 
-	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
-	return
+	for _, currentVersion := range currentVersions {
+		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+		if updateAvailable {
+			return true, currentVersion, newVersion, nil
+		}
+	}
+	return false, newVersion, newVersion, nil
 }

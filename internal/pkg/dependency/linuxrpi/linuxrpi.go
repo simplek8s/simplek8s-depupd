@@ -1,4 +1,4 @@
-package linuxrpi4
+package linuxrpi
 
 import (
 	"bufio"
@@ -16,7 +16,7 @@ type DependencyLinux struct {
 	dependency.Dependency
 }
 
-const Name string = "linux-rpi4"
+const Name string = "linux-rpi"
 
 func (d *DependencyLinux) Name() string {
 	return Name
@@ -24,12 +24,8 @@ func (d *DependencyLinux) Name() string {
 
 var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="\$\(call github,raspberrypi,linux,(?P<version>[\w-.]+)\)/linux-[\w-.]+.tar.gz"$`)
 
-func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (string, error) {
-	filename := filepath.Join(params.Workdir, d.Files()[0])
-	hash, err := dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
-	common.CheckIfError(err)
-
-	return hash, nil
+func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
 }
 
 func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version string, err error) {
@@ -43,13 +39,21 @@ func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version 
 }
 
 func (d *DependencyLinux) SetVersion(workdir string, version string) error {
-	filename := filepath.Join(workdir, d.Files()[0])
-	newLine := fmt.Sprintf("BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION=\"$(call github,raspberrypi,linux,%s)/linux-%s.tar.gz\"\n", version, version)
-	return dependency.SetVersionForFilename(filename, rVersion, newLine)
+	for _, file := range d.Files() {
+		filename := filepath.Join(workdir, file)
+		newLine := fmt.Sprintf("BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION=\"$(call github,raspberrypi,linux,%s)/linux-%s.tar.gz\"\n", version, version)
+		if err := dependency.SetVersionForFilename(filename, rVersion, newLine); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (d *DependencyLinux) Files() []string {
-	return []string{"configs/simplek8s_raspberrypi4_64.defconfig"}
+	return []string{
+		"configs/simplek8s_raspberrypi4_64.defconfig",
+		"configs/simplek8s_raspberrypi5.defconfig",
+	}
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {
@@ -58,19 +62,25 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 
 // Only compare kernel versions from hashes, in order to
 // reduce pull requests.
-func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentHash string, newHash string, err error) {
+func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch commited dependency version
-	currentHash, err = d.FetchCommitedVersion(params)
+	currentHashes, err := d.FetchCommitedVersion(params)
 	common.CheckIfError(err)
-	currentVersion := GetKernelVersionFromHash(currentHash, &params.GithubToken)
 
 	// Fetch latest online dependency version
-	newHash, err = d.FetchLatestVersion(params)
+	newHash, err := d.FetchLatestVersion(params)
 	common.CheckIfError(err)
-	newVersion := GetKernelVersionFromHash(newHash, &params.GithubToken)
+	newVersion = GetKernelVersionFromHash(newHash, &params.GithubToken)
 
-	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
-	return
+	for _, currentHash := range currentHashes {
+		currentVersion := GetKernelVersionFromHash(currentHash, &params.GithubToken)
+		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+
+		if updateAvailable {
+			return true, currentVersion, newVersion, nil
+		}
+	}
+	return false, newVersion, newVersion, nil
 }
 
 var rs = map[string]*regexp.Regexp{

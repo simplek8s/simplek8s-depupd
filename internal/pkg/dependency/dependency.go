@@ -20,11 +20,22 @@ type Params struct {
 type Dependency interface {
 	Name() string
 	IsUpdateAvailable(params Params) (updateAvailable bool, currentVersion string, newVersion string, err error)
-	FetchCommitedVersion(params Params) (string, error)
+	FetchCommitedVersion(params Params) (commitedVersionForEachFile map[string]string, err error)
 	FetchLatestVersion(params Params) (string, error)
 	SetVersion(workdir string, version string) error
 	Files() []string
 	GetCommitMessageFormat() string
+}
+
+func FetchCommitedVersionByRegexp(params Params, files []string, rVersion *regexp.Regexp) (map[string]string, error) {
+	result := map[string]string{}
+	for _, file := range files {
+		filename := filepath.Join(params.Workdir, file)
+		version, err := FetchVersionFromFilenameByRegexp(filename, rVersion)
+		common.CheckIfError(err)
+		result[file] = version
+	}
+	return result, nil
 }
 
 // Returns true if newVersion is newest than currentVersion
@@ -75,19 +86,22 @@ func SetVersionForFilename(filename string, rLine *regexp.Regexp, newLine string
 	return os.WriteFile(filename, []byte(content), 0644)
 }
 
-func TestPrepareWorkdir(t *testing.T, relativeFilename string, content []byte) (workdir string) {
+func TestPrepareWorkdir(t *testing.T, files map[string][]byte) (workdir string) {
 	workdir = t.TempDir()
-	filename := filepath.Join(workdir, relativeFilename)
-	path := filepath.Dir(filename)
 
-	err := os.MkdirAll(path, 0755)
-	if err != nil {
-		t.Error(err)
-	}
+	for relativeFilename, content := range files {
+		filename := filepath.Join(workdir, relativeFilename)
+		path := filepath.Dir(filename)
 
-	err = os.WriteFile(filename, content, 0644)
-	if err != nil {
-		t.Error(err)
+		err := os.MkdirAll(path, 0755)
+		if err != nil {
+			t.Error(err)
+		}
+
+		err = os.WriteFile(filename, content, 0644)
+		if err != nil {
+			t.Error(err)
+		}
 	}
 
 	return workdir

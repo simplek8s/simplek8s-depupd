@@ -57,16 +57,20 @@ INSTALL_PLATFORM="linux"
 
 func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyStern{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
+		d.Files()[0]: testFileCurrentVersion,
+	})
 
-	version, err := d.FetchCommitedVersion(dependency.Params{
+	versions, err := d.FetchCommitedVersion(dependency.Params{
 		Workdir: workdir,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if version != testCurrentVersion {
-		t.Fatalf("got %q, want %q", version, testCurrentVersion)
+	for _, version := range versions {
+		if version != testCurrentVersion {
+			t.Fatalf("got %q, want %q", version, testCurrentVersion)
+		}
 	}
 }
 
@@ -81,7 +85,9 @@ INSTALL_PLATFORM="linux"
 
 func TestSetVersion(t *testing.T) {
 	d := DependencyStern{}
-	workdir := dependency.TestPrepareWorkdir(t, d.Files()[0], testFileCurrentVersion)
+	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
+		d.Files()[0]: testFileCurrentVersion,
+	})
 
 	if err := d.SetVersion(workdir, testNewVersion); err != nil {
 		t.Error(err)

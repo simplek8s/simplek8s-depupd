@@ -23,9 +23,8 @@ func (d *DependencyLinux) Name() string {
 
 var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="(?P<version>\d+\.\d+\.\d+)"$`)
 
-func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (string, error) {
-	filename := filepath.Join(params.Workdir, d.Files()[0])
-	return dependency.FetchVersionFromFilenameByRegexp(filename, rVersion)
+func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
 }
 
 var rs = map[string]*regexp.Regexp{
@@ -83,13 +82,18 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 
 func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch commited dependency version
-	currentVersion, err = d.FetchCommitedVersion(params)
+	currentVersions, err := d.FetchCommitedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
 	common.CheckIfError(err)
 
-	updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
-	return
+	for _, currentVersion := range currentVersions {
+		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
+		if updateAvailable {
+			return true, currentVersion, newVersion, nil
+		}
+	}
+	return false, newVersion, newVersion, nil
 }
