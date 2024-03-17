@@ -77,10 +77,14 @@ func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAva
 		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)
 
 		if updateAvailable {
-			return true, currentVersion, newVersion, nil
+			return true, currentHash, newHash, nil
 		}
 	}
-	return false, newVersion, newVersion, nil
+	var currentHash string
+	for _, hash := range currentHashes {
+		currentHash = hash
+	}
+	return false, currentHash, currentHash, nil
 }
 
 var rs = map[string]*regexp.Regexp{
