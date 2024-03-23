@@ -15,6 +15,11 @@ type DependencyKubectx struct {
 }
 
 const Name string = "kubectx"
+const githubRepository string = "ahmetb/kubectx"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubectx",
+}
 
 func (d *DependencyKubectx) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyKubectx) FetchCommitedVersion(params dependency.Params) (map[
 }
 
 func (d *DependencyKubectx) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("ahmetb/kubectx", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyKubectx) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyKubectx) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyKubectx) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubectx"}
+	return files
 }
 
 func (d *DependencyKubectx) GetCommitMessageFormat() string {

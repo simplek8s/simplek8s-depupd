@@ -18,6 +18,11 @@ type DependencyLinux struct {
 
 const Name string = "linux-rpi"
 
+var files []string = []string{
+	"configs/simplek8s_raspberrypi4_64.defconfig",
+	"configs/simplek8s_raspberrypi5.defconfig",
+}
+
 func (d *DependencyLinux) Name() string {
 	return Name
 }
@@ -50,10 +55,7 @@ func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyLinux) Files() []string {
-	return []string{
-		"configs/simplek8s_raspberrypi4_64.defconfig",
-		"configs/simplek8s_raspberrypi5.defconfig",
-	}
+	return files
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {

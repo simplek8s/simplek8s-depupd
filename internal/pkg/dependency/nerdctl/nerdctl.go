@@ -15,6 +15,11 @@ type DependencyNerdctl struct {
 }
 
 const Name string = "nerdctl"
+const githubRepository string = "containerd/nerdctl"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/nerdctl",
+}
 
 func (d *DependencyNerdctl) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyNerdctl) FetchCommitedVersion(params dependency.Params) (map[
 }
 
 func (d *DependencyNerdctl) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("containerd/nerdctl", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyNerdctl) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyNerdctl) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyNerdctl) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/nerdctl"}
+	return files
 }
 
 func (d *DependencyNerdctl) GetCommitMessageFormat() string {

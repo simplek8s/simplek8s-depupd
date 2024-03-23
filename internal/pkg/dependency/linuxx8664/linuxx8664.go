@@ -17,6 +17,10 @@ type DependencyLinux struct {
 
 const Name string = "linux-x86_64"
 
+var files []string = []string{
+	"configs/simplek8s_pc_x86_64_efi_bios.defconfig",
+}
+
 func (d *DependencyLinux) Name() string {
 	return Name
 }
@@ -73,7 +77,7 @@ func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyLinux) Files() []string {
-	return []string{"configs/simplek8s_pc_x86_64_efi_bios.defconfig"}
+	return files
 }
 
 func (d *DependencyLinux) GetCommitMessageFormat() string {

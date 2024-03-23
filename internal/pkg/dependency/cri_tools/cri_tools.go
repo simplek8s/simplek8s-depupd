@@ -17,6 +17,10 @@ type DependencyCriTools struct {
 const Name string = "cri-tools"
 const githubRepository string = "kubernetes-sigs/cri-tools"
 
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/crictl",
+}
+
 func (d *DependencyCriTools) Name() string {
 	return Name
 }
@@ -28,12 +32,7 @@ func (d *DependencyCriTools) FetchCommitedVersion(params dependency.Params) (map
 }
 
 func (d *DependencyCriTools) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName(githubRepository, &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyCriTools) SetVersion(workdir string, version string) error {
@@ -42,7 +41,7 @@ func (d *DependencyCriTools) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyCriTools) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/crictl"}
+	return files
 }
 
 func (d *DependencyCriTools) GetCommitMessageFormat() string {

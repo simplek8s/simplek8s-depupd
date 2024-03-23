@@ -15,6 +15,11 @@ type DependencyK9s struct {
 }
 
 const Name string = "k9s"
+const githubRepository string = "derailed/k9s"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/k9s",
+}
 
 func (d *DependencyK9s) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyK9s) FetchCommitedVersion(params dependency.Params) (map[stri
 }
 
 func (d *DependencyK9s) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("derailed/k9s", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyK9s) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyK9s) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyK9s) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/k9s"}
+	return files
 }
 
 func (d *DependencyK9s) GetCommitMessageFormat() string {

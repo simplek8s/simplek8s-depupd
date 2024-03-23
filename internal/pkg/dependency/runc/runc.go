@@ -17,6 +17,10 @@ type DependencyRunc struct {
 const Name string = "runc"
 const githubRepository string = "opencontainers/runc"
 
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/sbin/runc",
+}
+
 func (d *DependencyRunc) Name() string {
 	return Name
 }
@@ -28,12 +32,7 @@ func (d *DependencyRunc) FetchCommitedVersion(params dependency.Params) (map[str
 }
 
 func (d *DependencyRunc) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName(githubRepository, &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyRunc) SetVersion(workdir string, version string) error {
@@ -42,7 +41,7 @@ func (d *DependencyRunc) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyRunc) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/sbin/runc"}
+	return files
 }
 
 func (d *DependencyRunc) GetCommitMessageFormat() string {

@@ -15,6 +15,11 @@ type DependencyHelm struct {
 }
 
 const Name string = "helm"
+const githubRepository string = "helm/helm"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/helm",
+}
 
 func (d *DependencyHelm) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyHelm) FetchCommitedVersion(params dependency.Params) (map[str
 }
 
 func (d *DependencyHelm) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("helm/helm", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyHelm) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyHelm) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyHelm) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/helm"}
+	return files
 }
 
 func (d *DependencyHelm) GetCommitMessageFormat() string {

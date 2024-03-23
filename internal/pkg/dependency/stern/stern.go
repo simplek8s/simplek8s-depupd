@@ -15,6 +15,11 @@ type DependencyStern struct {
 }
 
 const Name string = "stern"
+const githubRepository string = "stern/stern"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/stern",
+}
 
 func (d *DependencyStern) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyStern) FetchCommitedVersion(params dependency.Params) (map[st
 }
 
 func (d *DependencyStern) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("stern/stern", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyStern) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyStern) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyStern) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/stern"}
+	return files
 }
 
 func (d *DependencyStern) GetCommitMessageFormat() string {

@@ -119,6 +119,17 @@ type GithubTag struct {
 	Verification GithubVerification `json:"verification"`
 }
 
+func FetchLatestTagNameWithoutVersionPrefix(project string, token *string) (tagName string, err error) {
+	version, err := FetchLatestTagName(project, token)
+	if err != nil {
+		return "", err
+	}
+	if string(version[0]) == "v" {
+		version = version[1:]
+	}
+	return version, nil
+}
+
 func FetchLatestTagName(project string, token *string) (tagName string, err error) {
 	url := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", project)
 

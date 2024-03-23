@@ -15,6 +15,11 @@ type DependencyContainerd struct {
 }
 
 const Name string = "containerd"
+const githubRepository string = "containerd/containerd"
+
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/containerd",
+}
 
 func (d *DependencyContainerd) Name() string {
 	return Name
@@ -27,12 +32,7 @@ func (d *DependencyContainerd) FetchCommitedVersion(params dependency.Params) (m
 }
 
 func (d *DependencyContainerd) FetchLatestVersion(params dependency.Params) (string, error) {
-	version, err := github.FetchLatestTagName("containerd/containerd", &params.GithubToken)
-	common.CheckIfError(err)
-	if string(version[0]) == "v" {
-		version = version[1:]
-	}
-	return version, nil
+	return github.FetchLatestTagNameWithoutVersionPrefix(githubRepository, &params.GithubToken)
 }
 
 func (d *DependencyContainerd) SetVersion(workdir string, version string) error {
@@ -41,7 +41,7 @@ func (d *DependencyContainerd) SetVersion(workdir string, version string) error 
 }
 
 func (d *DependencyContainerd) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/containerd"}
+	return files
 }
 
 func (d *DependencyContainerd) GetCommitMessageFormat() string {

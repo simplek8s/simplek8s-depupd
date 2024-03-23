@@ -17,6 +17,10 @@ type DependencyKubeadm struct {
 
 const Name string = "k8s"
 
+var files []string = []string{
+	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubeadm",
+}
+
 func (d *DependencyKubeadm) Name() string {
 	return Name
 }
@@ -53,7 +57,7 @@ func (d *DependencyKubeadm) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyKubeadm) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubeadm"}
+	return files
 }
 
 func (d *DependencyKubeadm) GetCommitMessageFormat() string {
