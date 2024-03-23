@@ -18,6 +18,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/cni"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/containerd"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/k9s"
@@ -229,6 +230,7 @@ func Update(params ParamsUpdate) {
 		&linuxx8664.DependencyLinux{},
 		&linuxrpi.DependencyLinux{},
 		&containerd.DependencyContainerd{},
+		&cni.DependencyCni{},
 		&helm.DependencyHelm{},
 		&k9s.DependencyK9s{},
 		&kubeadm.DependencyKubeadm{},
