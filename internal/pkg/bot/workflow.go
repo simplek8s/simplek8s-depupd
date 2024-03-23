@@ -28,6 +28,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linuxrpi"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linuxx8664"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/runc"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/stern"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/gitea"
@@ -231,6 +232,7 @@ func Update(params ParamsUpdate) {
 		&linuxx8664.DependencyLinux{},
 		&linuxrpi.DependencyLinux{},
 		&containerd.DependencyContainerd{},
+		&runc.DependencyRunc{},
 		&cri_tools.DependencyCriTools{},
 		&cni.DependencyCni{},
 		&helm.DependencyHelm{},
