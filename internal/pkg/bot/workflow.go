@@ -32,7 +32,61 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.Entity {
+func findEntityByKeyId(entityList openpgp.EntityList, keyId string) *openpgp.Entity {
+	if len(entityList) == 0 {
+		return nil
+	}
+
+	if keyId == "" {
+		return entityList[0]
+	}
+
+	keyId = strings.ToLower(keyId)
+
+	for _, k := range entityList {
+		id := strings.ToLower(k.PrimaryKey.KeyIdString())
+		if id == keyId {
+			return k
+		}
+
+		for _, sk := range k.Subkeys {
+			id := strings.ToLower(sk.PublicKey.KeyIdString())
+			if id == keyId {
+				return k
+			}
+		}
+	}
+
+	return nil
+}
+
+func decryptAllPrivateKeys(e openpgp.Entity, passphrase []byte) error {
+	oneIsOk := false
+
+	err := e.PrivateKey.Decrypt(passphrase)
+	if err == nil {
+		oneIsOk = true
+	}
+
+	for _, sk := range e.Subkeys {
+		err := sk.PrivateKey.Decrypt(passphrase)
+		if err == nil {
+			oneIsOk = true
+		}
+	}
+
+	if !oneIsOk {
+		return errors.New("can not decrypt anything, maybe the passphrase is incorrect")
+	}
+
+	return nil
+}
+
+func commitSignKey(
+	keyringFilename string,
+	keyringPassphrase string,
+	keyringKeyId string,
+) *openpgp.Entity {
 	if keyringFilename != "" && common.CheckFileExists(keyringFilename) {
 		f, err := os.OpenFile(keyringFilename, os.O_RDONLY, 0644)
 		common.CheckIfError(err)
@@ -40,14 +94,17 @@ func commitSignKey(keyringFilename string, keyringPassphrase string) *openpgp.En
 		el, err := openpgp.ReadArmoredKeyRing(f)
 		common.CheckIfError(err)
 
-		if len(el) > 0 {
-			key := el[0]
-			if keyringPassphrase != "" {
-				err := key.PrivateKey.Decrypt([]byte(keyringPassphrase))
-				common.CheckIfError(err)
-			}
-			return key
+		key := findEntityByKeyId(el, keyringKeyId)
+		if key == nil {
+			return nil
 		}
+
+		if keyringPassphrase != "" {
+			err = decryptAllPrivateKeys(*key, []byte(keyringPassphrase))
+			common.CheckIfError(err)
+		}
+
+		return key
 	}
 	return nil
 }
@@ -63,6 +120,7 @@ type ParamsUpdate struct {
 	GitNewBranchPrefix    string
 	GitKeyringFilename    string
 	GitKeyringPassphrase  string
+	GitKeyringKeyId       string
 	GitAuthorName         string
 	GitAuthorEmail        string
 	PullRequestType       string
@@ -262,7 +320,11 @@ func Update(params ParamsUpdate) {
 		}
 
 		// Sign commit
-		signKey := commitSignKey(params.GitKeyringFilename, params.GitKeyringPassphrase)
+		signKey := commitSignKey(
+			params.GitKeyringFilename,
+			params.GitKeyringPassphrase,
+			params.GitKeyringKeyId,
+		)
 		if signKey != nil {
 			log.Infof("Signing commit with keyring %q ...", params.GitKeyringFilename)
 			opts.SignKey = signKey

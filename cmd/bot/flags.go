@@ -88,6 +88,12 @@ var (
 		Name:     "git-keyring-passphrase",
 	}
 
+	flagGitKeyringKeyId = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_KEYRING_KEYID"},
+		Name:     "git-keyring-keyid",
+	}
+
 	flagGitUrl = &cli.StringFlag{
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_URL"},
