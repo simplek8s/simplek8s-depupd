@@ -23,7 +23,7 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/cri_tools"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/helm"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/k9s"
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubeadm"
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubecmd"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/kubectx"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linuxrpi"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/linuxx8664"
@@ -237,7 +237,7 @@ func Update(params ParamsUpdate) {
 		&cni.DependencyCni{},
 		&helm.DependencyHelm{},
 		&k9s.DependencyK9s{},
-		&kubeadm.DependencyKubeadm{},
+		&kubecmd.DependencyKubecmd{},
 		&kubectx.DependencyKubectx{},
 		&nerdctl.DependencyNerdctl{},
 		&stern.DependencyStern{},
