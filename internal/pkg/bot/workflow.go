@@ -117,6 +117,7 @@ type ParamsUpdate struct {
 	GitDoNotPush          bool
 	GitUrl                string
 	GitBranchFrom         string
+	GitBranchTo           string
 	GitUsername           string
 	GitSshPrivateFilename string
 	GitPassword           string
@@ -130,6 +131,74 @@ type ParamsUpdate struct {
 	PullRequestEndpoint   string
 	// Optional. Authenticated requests get a higher rate limit.
 	ApiGithubToken string
+}
+
+func switchToBranch(
+	destinationBranchName string,
+	commitMessage string,
+	repository *git.Repository,
+	worktree *git.Worktree,
+) (
+	commitAlreadyExist bool,
+	err error,
+) {
+	// Branch git references
+	destinationBranch := plumbing.NewBranchReferenceName(destinationBranchName)
+	newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, destinationBranchName)
+
+	// Fetch all repository branches
+	branchIter, err := repository.References()
+	common.CheckIfError(err)
+	defer branchIter.Close()
+
+	// Get reference from destinationBranchName
+	var ref *plumbing.Reference
+	err = branchIter.ForEach(func(r *plumbing.Reference) error {
+		if r.Name() == newBranchRemoteReference {
+			ref = r
+		}
+		return nil
+	})
+
+	// Create a new branch if destinationBranchName does not exist
+	if ref == nil {
+		log.Infof("Creating new branch %q\n", destinationBranchName)
+		headRef, err := repository.Head()
+		common.CheckIfError(err)
+		ref = plumbing.NewHashReference(destinationBranch, headRef.Hash())
+		err = repository.Storer.SetReference(ref)
+		common.CheckIfError(err)
+	}
+
+	// Skip if there is the same commit message already in the branch
+	commitIter, err := repository.Log(&git.LogOptions{
+		From: ref.Hash(),
+	})
+	common.CheckIfError(err)
+	defer commitIter.Close()
+	for {
+		var commit *object.Commit
+		commit, err = commitIter.Next()
+		common.CheckIfError(err)
+		if commit == nil {
+			break
+		}
+
+		if commit.Message == commitMessage {
+			commitAlreadyExist = true
+			return
+		}
+	}
+
+	// Change worktree to the new branch
+	err = worktree.Checkout(&git.CheckoutOptions{
+		Branch: destinationBranch,
+		Keep:   false,
+		Force:  true,
+	})
+	common.CheckIfError(err)
+
+	return
 }
 
 func Update(params ParamsUpdate) {
@@ -189,10 +258,8 @@ func Update(params ParamsUpdate) {
 		log.Infof("Repository already exists at %q", params.Workdir)
 
 		// Open repository
-		if repository == nil {
-			repository, err = git.PlainOpen(params.Workdir)
-			common.CheckIfError(err)
-		}
+		repository, err = git.PlainOpen(params.Workdir)
+		common.CheckIfError(err)
 
 		// Open worktree
 		worktree, err = repository.Worktree()
@@ -269,42 +336,20 @@ func Update(params ParamsUpdate) {
 			newVersion,
 		)
 
-		// Create new branch references
-		newBranchName := fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, dn, newVersion)
-		newBranchReference := plumbing.NewBranchReferenceName(newBranchName)
-		newBranchRemoteReference := plumbing.NewRemoteReferenceName(git.DefaultRemoteName, newBranchName)
-
-		// Skip if new branch already exists
-		if iter, err := repository.References(); err != nil {
-			common.CheckIfError(err)
+		var destinationBranchName string
+		if params.GitBranchTo != "" {
+			destinationBranchName = params.GitBranchTo
 		} else {
-			defer iter.Close()
-			err := iter.ForEach(func(r *plumbing.Reference) error {
-				if r.Name() == newBranchRemoteReference {
-					return errors.New("")
-				}
-				return nil
-			})
-			if err != nil {
-				log.Infof("Branch already exists %q, skipping ...\n", newBranchName)
-
-				continue
-			}
+			destinationBranchName = fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, dn, newVersion)
 		}
 
-		// Create a new branch
-		log.Infof("Creating new branch %q\n", newBranchName)
-		headRef, err := repository.Head()
-		common.CheckIfError(err)
-		ref := plumbing.NewHashReference(newBranchReference, headRef.Hash())
-		err = repository.Storer.SetReference(ref)
-		common.CheckIfError(err)
+		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
 
-		// Change worktree to the new branch
-		err = worktree.Checkout(&git.CheckoutOptions{
-			Branch: newBranchReference,
-		})
+		commitAlreadyExist, err := switchToBranch(destinationBranchName, commitMessage, repository, worktree)
 		common.CheckIfError(err)
+		if commitAlreadyExist {
+			continue
+		}
 
 		// Set new dependency version
 		err = d.SetVersion(params.Workdir, newVersion)
@@ -316,7 +361,6 @@ func Update(params ParamsUpdate) {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
 		}
-		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
 		opts := &git.CommitOptions{
 			Author: &object.Signature{
 				Name:  params.GitAuthorName,
@@ -358,7 +402,7 @@ func Update(params ParamsUpdate) {
 			log.Infof(
 				"Creating Pull Request for Gitea at %q for branch %q ...",
 				params.PullRequestEndpoint,
-				newBranchName,
+				destinationBranchName,
 			)
 			pullRequestGitea(
 				params.PullRequestEndpoint,
@@ -366,7 +410,7 @@ func Update(params ParamsUpdate) {
 				params.GitPassword,
 				params.GitUrl,
 				params.GitBranchFrom,
-				newBranchName,
+				destinationBranchName,
 				commitMessage,
 			)
 		}

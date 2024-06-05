@@ -20,8 +20,9 @@ func main() {
 	defer log.Debug("done")
 
 	app := &cli.App{
-		Name:  "simplek8s-bot-depupd",
-		Usage: "Creates new pull requests when a dependency is updated.",
+		Name:    "simplek8s-bot-depupd",
+		Usage:   "Creates new pull requests when a dependency is updated.",
+		Version: Version,
 		Flags: []cli.Flag{
 			flagWorkdir,
 			flagGitDoNotPush,
@@ -35,17 +36,20 @@ func main() {
 			flagGitKeyringKeyId,
 			flagGitUrl,
 			flagGitBranchFrom,
+			flagGitBranchTo,
 			flagGitNewBranchPrefix,
 			flagPullRequestType,
 			flagPullRequestEndpoint,
 			flagApiGithubToken,
 		},
 		Action: func(cCtx *cli.Context) error {
+			cli.VersionPrinter(cCtx)
 			bot.Update(bot.ParamsUpdate{
 				Workdir:               cCtx.String(flagWorkdir.Name),
 				GitDoNotPush:          cCtx.Bool(flagGitDoNotPush.Name),
 				GitUrl:                cCtx.String(flagGitUrl.Name),
 				GitBranchFrom:         cCtx.String(flagGitBranchFrom.Name),
+				GitBranchTo:           cCtx.String(flagGitBranchTo.Name),
 				GitUsername:           cCtx.String(flagGitUsername.Name),
 				GitSshPrivateFilename: cCtx.String(flagGitSshPrivateFilename.Name),
 				GitPassword:           cCtx.String(flagGitPassword.Name),

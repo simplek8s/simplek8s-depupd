@@ -109,6 +109,13 @@ var (
 		Value:    "main",
 	}
 
+	flagGitBranchTo = &cli.StringFlag{
+		Category: CATEGORY_GIT,
+		EnvVars:  []string{"BOT_DEPUPD_GIT_BRANCH_TO"},
+		Name:     "git-branch-to",
+		Value:    "",
+	}
+
 	flagGitNewBranchPrefix = &cli.StringFlag{
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_NEW_BRANCH_PREFIX"},
