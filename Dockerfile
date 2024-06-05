@@ -14,6 +14,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY pkg ./pkg
 COPY Makefile .
+COPY .git ./.git
 RUN make
 
 # UPX Golang program
