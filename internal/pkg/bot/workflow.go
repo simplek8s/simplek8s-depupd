@@ -162,7 +162,8 @@ func switchToBranch(
 	})
 
 	// Create a new branch if destinationBranchName does not exist
-	if ref == nil {
+	create := ref == nil
+	if create {
 		log.Infof("Creating new branch %q\n", destinationBranchName)
 		headRef, err := repository.Head()
 		common.CheckIfError(err)
@@ -196,7 +197,8 @@ func switchToBranch(
 
 	// Change worktree to the new branch
 	err = worktree.Checkout(&git.CheckoutOptions{
-		Branch: newBranchRemoteReference,
+		Create: create,
+		Branch: plumbing.ReferenceName(destinationBranch),
 		Keep:   false,
 		Force:  true,
 	})
