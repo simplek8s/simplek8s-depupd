@@ -245,7 +245,6 @@ func Update(params ParamsUpdate) {
 			false,
 			&git.CloneOptions{
 				Auth:              auth,
-				Depth:             1,
 				RecurseSubmodules: 0, // Do not clone submodules
 				ReferenceName:     plumbing.NewBranchReferenceName(params.GitBranchFrom),
 				SingleBranch:      false,
