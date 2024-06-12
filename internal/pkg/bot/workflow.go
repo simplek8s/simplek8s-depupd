@@ -3,6 +3,7 @@ package bot
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"path"
@@ -168,21 +169,24 @@ func switchToBranch(
 		ref = plumbing.NewHashReference(destinationBranch, headRef.Hash())
 		err = repository.Storer.SetReference(ref)
 		common.CheckIfError(err)
+	} else {
+		log.Infof("Committing to branch %q\n", destinationBranchName)
 	}
 
 	// Skip if there is the same commit message already in the branch
 	commitIter, err := repository.Log(&git.LogOptions{
 		From: ref.Hash(),
+		All:  true,
 	})
 	common.CheckIfError(err)
 	defer commitIter.Close()
 	for {
 		var commit *object.Commit
 		commit, err = commitIter.Next()
-		common.CheckIfError(err)
-		if commit == nil {
+		if errors.Is(err, io.EOF) {
 			break
 		}
+		common.CheckIfError(err)
 
 		if commit.Message == commitMessage {
 			commitAlreadyExist = true
@@ -192,7 +196,7 @@ func switchToBranch(
 
 	// Change worktree to the new branch
 	err = worktree.Checkout(&git.CheckoutOptions{
-		Branch: destinationBranch,
+		Branch: newBranchRemoteReference,
 		Keep:   false,
 		Force:  true,
 	})
@@ -269,7 +273,6 @@ func Update(params ParamsUpdate) {
 		log.Infof("Fetching from repository %q ...", params.GitUrl)
 		err = repository.Fetch(&git.FetchOptions{
 			Auth:      auth,
-			Depth:     1,
 			Force:     true,
 			RemoteURL: params.GitUrl,
 			Tags:      git.NoTags,
@@ -356,7 +359,7 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 
 		// Commit changes
-		log.Infof("Commiting changes for files %q ...", d.Files())
+		log.Infof("Committing changes for files %q ...", d.Files())
 		for _, file := range d.Files() {
 			_, err = worktree.Add(file)
 			common.CheckIfError(err)
