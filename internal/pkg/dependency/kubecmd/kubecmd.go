@@ -32,7 +32,7 @@ func (d *DependencyKubecmd) FetchCommitedVersion(params dependency.Params) (map[
 }
 
 func (d *DependencyKubecmd) FetchLatestVersion(params dependency.Params) (version string, err error) {
-	url := "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
+	url := "https://dl.k8s.io/release/stable.txt"
 	resp, err := http.Get(url)
 	common.CheckIfError(err)
 	defer resp.Body.Close()
