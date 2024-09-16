@@ -10,11 +10,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 # Compile static binary
-COPY cmd ./cmd
-COPY internal ./internal
-COPY pkg ./pkg
-COPY Makefile .
-COPY .git ./.git
+COPY . .
 RUN make
 
 # UPX Golang program
