@@ -35,7 +35,7 @@ func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (map[st
 
 func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version string, err error) {
 	project := "raspberrypi/linux"
-	branch := "rpi-6.6.y"
+	branch := "rpi-6.12.y"
 
 	hash, err := github.FetchHash(project, "heads/"+branch, &params.GithubToken)
 	common.CheckIfError(err)
