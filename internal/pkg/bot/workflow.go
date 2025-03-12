@@ -318,7 +318,7 @@ func Update(params ParamsUpdate) {
 		dn := d.Name()
 		log.Infof("Checking dependency %q ...", dn)
 
-		// Skip dependency if latest online dependency version is not newest than commited
+		// Skip dependency if latest online dependency version is not newest than committed
 		updateAvailable, currentVersion, newVersion, err := d.IsUpdateAvailable(dependency.Params{
 			Workdir:     params.Workdir,
 			GithubToken: params.ApiGithubToken,
@@ -326,7 +326,7 @@ func Update(params ParamsUpdate) {
 		common.CheckIfError(err)
 		if !updateAvailable {
 			log.Infof(
-				"%q: update is NOT available, commited version %q, new version %q, skipping ...",
+				"%q: update is NOT available, committed version %q, new version %q, skipping ...",
 				dn,
 				currentVersion,
 				newVersion,
@@ -334,7 +334,7 @@ func Update(params ParamsUpdate) {
 			continue
 		}
 		log.Infof(
-			"%q: update IS available, commited version %q, new version %q",
+			"%q: update IS available, committed version %q, new version %q",
 			dn,
 			currentVersion,
 			newVersion,

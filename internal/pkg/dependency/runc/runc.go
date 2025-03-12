@@ -30,8 +30,8 @@ const versionPattern = `(?P<version>\d+\.\d+\.\d+(?:-([\.\w]+))?)`
 var rVersion = regexp.MustCompile(`^` + versionPattern + `$`)
 var rInstallVersion = regexp.MustCompile(`^INSTALL_VERSION="` + versionPattern + `"$`)
 
-func (d *DependencyRunc) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rInstallVersion)
+func (d *DependencyRunc) FetchCommittedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommittedVersionByRegexp(params, d.Files(), rInstallVersion)
 }
 
 func (d *DependencyRunc) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -52,8 +52,8 @@ func (d *DependencyRunc) GetCommitMessageFormat() string {
 }
 
 func (d *DependencyRunc) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
-	// Fetch commited dependency version
-	currentVersions, err := d.FetchCommitedVersion(params)
+	// Fetch committed dependency version
+	currentVersions, err := d.FetchCommittedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version

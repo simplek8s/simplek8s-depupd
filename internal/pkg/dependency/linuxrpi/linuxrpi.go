@@ -29,8 +29,8 @@ func (d *DependencyLinux) Name() string {
 
 var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="\$\(call github,raspberrypi,linux,(?P<version>[\w-.]+)\)/linux-[\w-.]+.tar.gz"$`)
 
-func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
+func (d *DependencyLinux) FetchCommittedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommittedVersionByRegexp(params, d.Files(), rVersion)
 }
 
 func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version string, err error) {
@@ -65,8 +65,8 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 // Only compare kernel versions from hashes, in order to
 // reduce pull requests.
 func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
-	// Fetch commited dependency version
-	currentHashes, err := d.FetchCommitedVersion(params)
+	// Fetch committed dependency version
+	currentHashes, err := d.FetchCommittedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version

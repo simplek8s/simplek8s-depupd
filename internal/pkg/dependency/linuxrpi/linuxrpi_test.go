@@ -146,7 +146,7 @@ func TestFetchLatestVersion(t *testing.T) {
 	}
 }
 
-func TestFetchCommitedVersion(t *testing.T) {
+func TestFetchCommittedVersion(t *testing.T) {
 	files := map[string][]byte{}
 	for _, tc := range testCases {
 		files[tc.filename] = tc.currentContent
@@ -155,11 +155,11 @@ func TestFetchCommitedVersion(t *testing.T) {
 	d := DependencyLinux{}
 	workdir := dependency.TestPrepareWorkdir(t, files)
 
-	commitedVersionForEachFile, err := d.FetchCommitedVersion(dependency.Params{
+	committedVersionForEachFile, err := d.FetchCommittedVersion(dependency.Params{
 		Workdir: workdir,
 	})
 
-	for filename, version := range commitedVersionForEachFile {
+	for filename, version := range committedVersionForEachFile {
 		if err != nil {
 			t.Fatal(err)
 		}

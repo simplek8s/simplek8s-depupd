@@ -69,13 +69,13 @@ BR2_LINUX_KERNEL_USE_ARCH_DEFAULT_CONFIG=y
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(CONFIG_DIR)/linux.defconfig"
 `)
 
-func TestFetchCommitedVersion(t *testing.T) {
+func TestFetchCommittedVersion(t *testing.T) {
 	d := DependencyLinux{}
 	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
 		d.Files()[0]: testFileCurrentVersion,
 	})
 
-	versions, err := d.FetchCommitedVersion(dependency.Params{
+	versions, err := d.FetchCommittedVersion(dependency.Params{
 		Workdir: workdir,
 	})
 	if err != nil {

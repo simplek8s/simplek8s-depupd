@@ -53,13 +53,13 @@ INSTALL_VERSION="` + testCurrentVersion + `"
 INSTALL_PLATFORM="Linux"
 `)
 
-func TestFetchCommitedVersion(t *testing.T) {
+func TestFetchCommittedVersion(t *testing.T) {
 	d := DependencyK9s{}
 	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
 		d.Files()[0]: testFileCurrentVersion,
 	})
 
-	versions, err := d.FetchCommitedVersion(dependency.Params{
+	versions, err := d.FetchCommittedVersion(dependency.Params{
 		Workdir: workdir,
 	})
 	if err != nil {

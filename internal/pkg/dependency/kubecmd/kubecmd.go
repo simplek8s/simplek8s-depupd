@@ -24,8 +24,8 @@ func (d *DependencyKubecmd) Name() string {
 	return Name
 }
 
-func (d *DependencyKubecmd) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
+func (d *DependencyKubecmd) FetchCommittedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommittedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
 }
 
 func (d *DependencyKubecmd) FetchLatestVersion(params dependency.Params) (version string, err error) {
@@ -66,8 +66,8 @@ func (d *DependencyKubecmd) GetCommitMessageFormat() string {
 }
 
 func (d *DependencyKubecmd) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
-	// Fetch commited dependency version
-	currentVersions, err := d.FetchCommitedVersion(params)
+	// Fetch committed dependency version
+	currentVersions, err := d.FetchCommittedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version

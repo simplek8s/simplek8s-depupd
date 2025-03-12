@@ -20,7 +20,7 @@ type Params struct {
 type Dependency interface {
 	Name() string
 	IsUpdateAvailable(params Params) (updateAvailable bool, currentVersion string, newVersion string, err error)
-	FetchCommitedVersion(params Params) (commitedVersionForEachFile map[string]string, err error)
+	FetchCommittedVersion(params Params) (committedVersionForEachFile map[string]string, err error)
 	FetchLatestVersion(params Params) (string, error)
 	SetVersion(workdir string, version string) error
 	Files() []string
@@ -32,7 +32,7 @@ const RegExpVersionPattern = `(?P<version>(?:v)?\d+\.\d+\.\d+(?:-([\.\w]+))?)`
 var RegExpVersion = regexp.MustCompile(`^` + RegExpVersionPattern + `$`)
 var RegExpInstallVersion = regexp.MustCompile(`^INSTALL_VERSION="` + RegExpVersionPattern + `"$`)
 
-func FetchCommitedVersionByRegexp(params Params, files []string, rVersion *regexp.Regexp) (map[string]string, error) {
+func FetchCommittedVersionByRegexp(params Params, files []string, rVersion *regexp.Regexp) (map[string]string, error) {
 	result := map[string]string{}
 	for _, file := range files {
 		filename := filepath.Join(params.Workdir, file)

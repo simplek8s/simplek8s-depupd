@@ -24,8 +24,8 @@ func (d *DependencyK9s) Name() string {
 	return Name
 }
 
-func (d *DependencyK9s) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
+func (d *DependencyK9s) FetchCommittedVersion(params dependency.Params) (map[string]string, error) {
+	return dependency.FetchCommittedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
 }
 
 func (d *DependencyK9s) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -50,8 +50,8 @@ func (d *DependencyK9s) GetCommitMessageFormat() string {
 }
 
 func (d *DependencyK9s) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
-	// Fetch commited dependency version
-	currentVersions, err := d.FetchCommitedVersion(params)
+	// Fetch committed dependency version
+	currentVersions, err := d.FetchCommittedVersion(params)
 	common.CheckIfError(err)
 
 	// Fetch latest online dependency version
