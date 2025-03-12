@@ -1,16 +1,16 @@
 package github
 
 import (
-	"regexp"
 	"testing"
+
+	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 )
 
 func TestFetchGithubLatestTagName(t *testing.T) {
 	version, _ := FetchLatestTagName("containerd/containerd", nil)
-	rVersion := regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
-	if !rVersion.MatchString(version) {
-		t.Errorf("unexpected value %q for regexp %q", version, rVersion)
+	if !dependency.RegExpVersion.MatchString(version) {
+		t.Errorf("unexpected value %q for regexp %q", version, dependency.RegExpVersion)
 	}
 }
 

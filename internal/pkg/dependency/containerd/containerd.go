@@ -3,7 +3,6 @@ package containerd
 import (
 	"fmt"
 	"path/filepath"
-	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
@@ -25,10 +24,8 @@ func (d *DependencyContainerd) Name() string {
 	return Name
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
-
 func (d *DependencyContainerd) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
 }
 
 func (d *DependencyContainerd) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -37,7 +34,11 @@ func (d *DependencyContainerd) FetchLatestVersion(params dependency.Params) (str
 
 func (d *DependencyContainerd) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(
+		filename,
+		dependency.RegExpInstallVersion,
+		fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version),
+	)
 }
 
 func (d *DependencyContainerd) Files() []string {

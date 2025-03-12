@@ -3,7 +3,6 @@ package nerdctl
 import (
 	"fmt"
 	"path/filepath"
-	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
@@ -25,10 +24,8 @@ func (d *DependencyNerdctl) Name() string {
 	return Name
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
-
 func (d *DependencyNerdctl) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), dependency.RegExpInstallVersion)
 }
 
 func (d *DependencyNerdctl) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -37,7 +34,11 @@ func (d *DependencyNerdctl) FetchLatestVersion(params dependency.Params) (string
 
 func (d *DependencyNerdctl) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(
+		filename,
+		dependency.RegExpInstallVersion,
+		fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version),
+	)
 }
 
 func (d *DependencyNerdctl) Files() []string {

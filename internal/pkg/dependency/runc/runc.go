@@ -25,10 +25,13 @@ func (d *DependencyRunc) Name() string {
 	return Name
 }
 
-var rVersion = regexp.MustCompile(`^INSTALL_VERSION="(?P<version>\d+\.\d+\.\d+)"$`)
+const versionPattern = `(?P<version>\d+\.\d+\.\d+(?:-([\.\w]+))?)`
+
+var rVersion = regexp.MustCompile(`^` + versionPattern + `$`)
+var rInstallVersion = regexp.MustCompile(`^INSTALL_VERSION="` + versionPattern + `"$`)
 
 func (d *DependencyRunc) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rInstallVersion)
 }
 
 func (d *DependencyRunc) FetchLatestVersion(params dependency.Params) (string, error) {
@@ -37,7 +40,7 @@ func (d *DependencyRunc) FetchLatestVersion(params dependency.Params) (string, e
 
 func (d *DependencyRunc) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(filename, rInstallVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
 func (d *DependencyRunc) Files() []string {

@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"testing"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
@@ -40,13 +39,12 @@ func TestFetchLatestVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rVersion := regexp.MustCompile(`^\d+\.\d+\.\d+$`)
-	if !rVersion.MatchString(version) {
-		t.Fatalf("%s does not match %s", version, rVersion)
+	if !dependency.RegExpVersion.MatchString(version) {
+		t.Fatalf("%s does not match %s", version, dependency.RegExpVersion)
 	}
 }
 
-var testCurrentVersion = "6.1.46"
+var testCurrentVersion = "6.13.1-rc6"
 
 var testFileCurrentVersion = []byte(`BR2_x86_64=y
 BR2_TOOLCHAIN_EXTERNAL=y
@@ -90,7 +88,7 @@ func TestFetchCommitedVersion(t *testing.T) {
 	}
 }
 
-var testNewVersion = "2.3.4"
+var testNewVersion = "6.14-rc1"
 
 var testFileNewVersion = []byte(`BR2_x86_64=y
 BR2_TOOLCHAIN_EXTERNAL=y

@@ -27,6 +27,11 @@ type Dependency interface {
 	GetCommitMessageFormat() string
 }
 
+const RegExpVersionPattern = `(?P<version>(?:v)?\d+\.\d+\.\d+(?:-([\.\w]+))?)`
+
+var RegExpVersion = regexp.MustCompile(`^` + RegExpVersionPattern + `$`)
+var RegExpInstallVersion = regexp.MustCompile(`^INSTALL_VERSION="` + RegExpVersionPattern + `"$`)
+
 func FetchCommitedVersionByRegexp(params Params, files []string, rVersion *regexp.Regexp) (map[string]string, error) {
 	result := map[string]string{}
 	for _, file := range files {

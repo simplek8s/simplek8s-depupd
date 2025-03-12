@@ -25,16 +25,17 @@ func (d *DependencyLinux) Name() string {
 	return Name
 }
 
-var rVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="(?P<version>\d+\.\d+\.\d+)"$`)
+var RegExpInstallVersion = regexp.MustCompile(`^BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="` + dependency.RegExpVersionPattern + `"$`)
 
 func (d *DependencyLinux) FetchCommitedVersion(params dependency.Params) (map[string]string, error) {
-	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), rVersion)
+	return dependency.FetchCommitedVersionByRegexp(params, d.Files(), RegExpInstallVersion)
 }
 
 var rs = map[string]*regexp.Regexp{
 	"major": regexp.MustCompile(`^VERSION = (?P<major>\d+)$`),
 	"minor": regexp.MustCompile(`^PATCHLEVEL = (?P<minor>\d+)$`),
 	"patch": regexp.MustCompile(`^SUBLEVEL = (?P<patch>\d+)$`),
+	"extra": regexp.MustCompile(`^EXTRAVERSION = (?P<extra>[\-\+][\.\w]+)$`),
 }
 
 func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version string, err error) {
@@ -42,6 +43,7 @@ func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version strin
 		"major": "",
 		"minor": "",
 		"patch": "",
+		"extra": "",
 	}
 	tag := "linux-6.12.y"
 	url := fmt.Sprintf("https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain/Makefile?h=%s", tag)
@@ -62,18 +64,18 @@ func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version strin
 			}
 		}
 
-		if vs["major"] != "" && vs["minor"] != "" && vs["patch"] != "" {
+		if vs["major"] != "" && vs["minor"] != "" && vs["patch"] != "" && vs["extra"] != "" {
 			break
 		}
 	}
 
-	version = fmt.Sprintf("%s.%s.%s", vs["major"], vs["minor"], vs["patch"])
+	version = fmt.Sprintf("%s.%s.%s%s", vs["major"], vs["minor"], vs["patch"], vs["extra"])
 	return
 }
 
 func (d *DependencyLinux) SetVersion(workdir string, version string) error {
 	filename := filepath.Join(workdir, d.Files()[0])
-	return dependency.SetVersionForFilename(filename, rVersion, fmt.Sprintf("BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE=\"%s\"\n", version))
+	return dependency.SetVersionForFilename(filename, RegExpInstallVersion, fmt.Sprintf("BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE=\"%s\"\n", version))
 }
 
 func (d *DependencyLinux) Files() []string {
