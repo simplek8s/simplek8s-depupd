@@ -16,7 +16,7 @@ const Name string = "kubectx"
 const githubRepository string = "ahmetb/kubectx"
 
 var files []string = []string{
-	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubectx",
+	"rootfs-overlay/usr/share/factory/usr/local/bin/kubectx",
 }
 
 func (d *DependencyKubectx) Name() string {

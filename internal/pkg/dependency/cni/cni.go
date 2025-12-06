@@ -44,7 +44,7 @@ func (d *DependencyCni) SetVersion(workdir string, version string) error {
 }
 
 func (d *DependencyCni) Files() []string {
-	return []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/opt/cni/bin/bridge"}
+	return []string{"rootfs-overlay/usr/share/factory/opt/cni/bin/bridge"}
 }
 
 func (d *DependencyCni) GetCommitMessageFormat() string {

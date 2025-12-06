@@ -16,7 +16,7 @@ type DependencyKubecmd struct {
 const Name string = "k8s"
 
 var files []string = []string{
-	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubecmd",
+	"rootfs-overlay/usr/share/factory/usr/local/bin/kubecmd",
 }
 
 func (d *DependencyKubecmd) Name() string {

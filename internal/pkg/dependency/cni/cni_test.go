@@ -22,7 +22,7 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/opt/cni/bin/bridge"}
+	want := []string{"rootfs-overlay/usr/share/factory/opt/cni/bin/bridge"}
 	d := DependencyCni{}
 	got := d.Files()
 

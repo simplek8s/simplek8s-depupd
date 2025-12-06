@@ -22,7 +22,7 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/k9s"}
+	want := []string{"rootfs-overlay/usr/share/factory/usr/local/bin/k9s"}
 	d := DependencyK9s{}
 	got := d.Files()
 

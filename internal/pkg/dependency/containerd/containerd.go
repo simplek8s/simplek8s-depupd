@@ -16,7 +16,7 @@ const Name string = "containerd"
 const githubRepository string = "containerd/containerd"
 
 var files []string = []string{
-	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/containerd",
+	"rootfs-overlay/usr/share/factory/usr/local/bin/containerd",
 }
 
 func (d *DependencyContainerd) Name() string {

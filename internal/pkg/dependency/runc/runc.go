@@ -17,7 +17,7 @@ const Name string = "runc"
 const githubRepository string = "opencontainers/runc"
 
 var files []string = []string{
-	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/sbin/runc",
+	"rootfs-overlay/usr/share/factory/usr/local/sbin/runc",
 }
 
 func (d *DependencyRunc) Name() string {

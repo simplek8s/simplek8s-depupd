@@ -16,7 +16,7 @@ const Name string = "cri-tools"
 const githubRepository string = "kubernetes-sigs/cri-tools"
 
 var files []string = []string{
-	"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/crictl",
+	"rootfs-overlay/usr/share/factory/usr/local/bin/crictl",
 }
 
 func (d *DependencyCriTools) Name() string {

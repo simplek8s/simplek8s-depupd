@@ -21,7 +21,7 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"rootfs-overlay/usr/share/factory/sysroot/usr/share/factory/usr/local/bin/kubecmd"}
+	want := []string{"rootfs-overlay/usr/share/factory/usr/local/bin/kubecmd"}
 	d := DependencyKubecmd{}
 	got := d.Files()
 
