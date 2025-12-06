@@ -1,7 +1,7 @@
 ARG APPNAME=simplek8s-bot-depupd
 
 # Compile Golang program
-FROM golang:1.24 AS builder
+FROM golang:1.25 AS builder
 ARG APPNAME
 WORKDIR /usr/src/${APPNAME}
 
