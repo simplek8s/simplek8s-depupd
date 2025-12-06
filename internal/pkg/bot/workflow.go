@@ -226,37 +226,31 @@ func switchToBranch(
 	return
 }
 
-func Update(params ParamsUpdate) {
-	log.WithFields(log.Fields{
-		"start":  "Update",
-		"params": params,
-	}).Debug()
-	defer log.WithField("end", "Update").Debug()
-
-	// Create workdir
-	err := os.MkdirAll(params.Workdir, 0755)
-	if err != nil {
-		panic(err)
-	}
-
-	// Create `auth` by args
-	var auth transport.AuthMethod
+// getAuth creates `auth` by args.
+func getAuth(params ParamsUpdate) transport.AuthMethod {
 	if params.GitSshPrivateFilename != "" && common.IsPathExists(params.GitSshPrivateFilename) {
-		auth, err = ssh.NewPublicKeysFromFile(params.GitUsername, params.GitSshPrivateFilename, params.GitPassword)
+		auth, err := ssh.NewPublicKeysFromFile(params.GitUsername, params.GitSshPrivateFilename, params.GitPassword)
 		if err != nil {
 			panic(err)
 		}
-	} else {
-		auth = &http.BasicAuth{
-			Username: params.GitUsername,
-			Password: params.GitPassword,
-		}
+		return auth
 	}
 
-	// If repossitory does not exists, clone it
-	var repository *git.Repository
-	var worktree *git.Worktree
-	if !common.IsPathExists(filepath.Join(params.Workdir, ".git")) {
+	return &http.BasicAuth{
+		Username: params.GitUsername,
+		Password: params.GitPassword,
+	}
+}
+
+// openOrCloneRepository open, or clone a repository if it does not exists.
+func openOrCloneRepository(params ParamsUpdate, auth transport.AuthMethod) (*git.Repository, *git.Worktree) {
+	var repo *git.Repository
+	var wt *git.Worktree
+	var err error
+
+	repoPath := filepath.Join(params.Workdir, ".git")
+
+	if !common.IsPathExists(repoPath) {
 		log.Infof(
 			"Cloning repository %q for branch %q at %q ...",
 			params.GitUrl,
@@ -264,13 +258,12 @@ func Update(params ParamsUpdate) {
 			params.Workdir,
 		)
 
-		// Clone repository
-		repository, err = git.PlainClone(
+		repo, err = git.PlainClone(
 			params.Workdir,
 			false,
 			&git.CloneOptions{
 				Auth:              auth,
-				RecurseSubmodules: 0, // Do not clone submodules
+				RecurseSubmodules: 0,
 				ReferenceName:     plumbing.NewBranchReferenceName(params.GitBranchFrom),
 				SingleBranch:      false,
 				Tags:              git.NoTags,
@@ -281,62 +274,190 @@ func Update(params ParamsUpdate) {
 			panic(err)
 		}
 
-		// Open worktree
-		worktree, err = repository.Worktree()
-		if err != nil {
-			panic(err)
-		}
-	} else {
-		log.Infof("Repository already exists at %q", params.Workdir)
-
-		// Open repository
-		repository, err = git.PlainOpen(params.Workdir)
+		wt, err = repo.Worktree()
 		if err != nil {
 			panic(err)
 		}
 
-		// Open worktree
-		worktree, err = repository.Worktree()
-		if err != nil {
+		return repo, wt
+	}
+
+	// Repository exists, open it.
+	log.Infof("Opening repository at %q", params.Workdir)
+
+	repo, err = git.PlainOpen(params.Workdir)
+	if err != nil {
+		panic(err)
+	}
+
+	wt, err = repo.Worktree()
+	if err != nil {
+		panic(err)
+	}
+
+	// Fetch latest
+	err = repo.Fetch(&git.FetchOptions{
+		Auth:      auth,
+		Force:     true,
+		RemoteURL: params.GitUrl,
+		Tags:      git.NoTags,
+	})
+	// Ignore "already up-to-date" error.
+	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
+		panic(err)
+	}
+
+	// Hard reset
+	ref, err := repo.Reference(plumbing.NewRemoteReferenceName(git.DefaultRemoteName, params.GitBranchFrom), true)
+	if err != nil {
+		panic(err)
+	}
+
+	hash := ref.Hash()
+	log.Infof("Hard reset to %s (%s) ...", hash, ref.Name())
+
+	err = wt.Reset(&git.ResetOptions{
+		Commit: hash,
+		Mode:   git.HardReset,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	return repo, wt
+}
+
+func commitChanges(d dependency.Dependency, wt *git.Worktree, params ParamsUpdate, branch string, commitMsg string, repo *git.Repository, auth transport.AuthMethod) {
+	log.Infof("Committing changes for files %q ...", d.Files())
+
+	for _, f := range d.Files() {
+		if _, err := wt.Add(f); err != nil {
 			panic(err)
 		}
+	}
 
-		// Fetch all branches
-		log.Infof("Fetching from repository %q ...", params.GitUrl)
-		err = repository.Fetch(&git.FetchOptions{
-			Auth:      auth,
-			Force:     true,
-			RemoteURL: params.GitUrl,
-			Tags:      git.NoTags,
-		})
-		// Ignore "already up-to-date"
-		if !errors.Is(err, git.NoErrAlreadyUpToDate) {
-			if err != nil {
-				panic(err)
-			}
-		}
+	opts := &git.CommitOptions{
+		Author: &object.Signature{
+			Name:  params.GitAuthorName,
+			Email: params.GitAuthorEmail,
+			When:  time.Now(),
+		},
+	}
 
-		// Fetch latest commit from branch
-		var ref *plumbing.Reference
-		ref, err = repository.Reference(plumbing.NewRemoteReferenceName(git.DefaultRemoteName, params.GitBranchFrom), true)
-		if err != nil {
-			panic(err)
-		}
-		hash := ref.Hash()
+	signKey := commitSignKey(
+		params.GitKeyringFilename,
+		params.GitKeyringPassphrase,
+		params.GitKeyringKeyId,
+	)
+	if signKey != nil {
+		log.Infof("Signing commit with keyring %q ...", params.GitKeyringFilename)
+		opts.SignKey = signKey
+	}
 
-		// Reset Hard current worktree
-		log.Infof("Hard-resetting to the commit %s that refers to %q ...", hash, ref.Name())
-		err = worktree.Reset(&git.ResetOptions{
-			Commit: hash,
-			Mode:   git.HardReset,
+	hash, err := wt.Commit(commitMsg, opts)
+	if err != nil {
+		panic(err)
+	}
+
+	_, err = repo.CommitObject(hash)
+	if err != nil {
+		panic(err)
+	}
+
+	if !params.GitDoNotPush {
+		log.Infof("Pushing to %q ...", params.GitUrl)
+		err = repo.Push(&git.PushOptions{
+			RemoteName: git.DefaultRemoteName,
+			Auth:       auth,
 		})
 		if err != nil {
 			panic(err)
 		}
 	}
 
+	if params.PullRequestType == "gitea" {
+		log.Infof(
+			"Creating Pull Request for Gitea at %q for branch %q ...",
+			params.PullRequestEndpoint,
+			branch,
+		)
+		pullRequestGitea(
+			params.PullRequestEndpoint,
+			params.GitUsername,
+			params.GitPassword,
+			params.GitUrl,
+			params.GitBranchFrom,
+			branch,
+			commitMsg,
+		)
+	}
+}
+
+func processDependency(
+	d dependency.Dependency,
+	params ParamsUpdate,
+	repo *git.Repository,
+	wt *git.Worktree,
+	auth transport.AuthMethod,
+) {
+	name := d.Name()
+	log.Infof("Checking dependency %q ...", name)
+
+	// Skip dependency if latest online dependency version is not newest than committed
+	updateAvailable, currentVersion, newVersion, err := d.IsUpdateAvailable(dependency.Params{
+		Workdir:     params.Workdir,
+		GithubToken: params.ApiGithubToken,
+	})
+	if err != nil {
+		panic(err)
+	}
+	if !updateAvailable {
+		log.Infof("%q: no update (%s -> %s)", name, currentVersion, newVersion)
+		return
+	}
+	log.Infof("%q: update available (%s -> %s)", name, currentVersion, newVersion)
+
+	branch := params.GitBranchTo
+	if branch == "" {
+		branch = fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, name, newVersion)
+	}
+
+	commitMsg := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
+
+	commitExists, err := switchToBranch(branch, commitMsg, repo, wt)
+	if err != nil {
+		panic(err)
+	}
+	if commitExists {
+		return
+	}
+
+	err = d.SetVersion(params.Workdir, newVersion)
+	if err != nil {
+		panic(err)
+	}
+
+	commitChanges(d, wt, params, branch, commitMsg, repo, auth)
+}
+
+func Update(params ParamsUpdate) {
+	log.WithFields(log.Fields{
+		"start":  "Update",
+		"params": params,
+	}).Debug()
+	defer log.WithField("end", "Update").Debug()
+
+	// Create workdir
+	if err := os.MkdirAll(params.Workdir, 0755); err != nil {
+		panic(err)
+	}
+
+	auth := getAuth(params)
+
+	repo, wt := openOrCloneRepository(params, auth)
+
 	// For each dependency
-	dependencies := []dependency.Dependency{
+	deps := []dependency.Dependency{
 		&linuxx8664.DependencyLinux{},
 		&linuxrpi.DependencyLinux{},
 		&containerd.DependencyContainerd{},
@@ -351,124 +472,8 @@ func Update(params ParamsUpdate) {
 		&stern.DependencyStern{},
 	}
 
-	for _, d := range dependencies {
-		dn := d.Name()
-		log.Infof("Checking dependency %q ...", dn)
-
-		// Skip dependency if latest online dependency version is not newest than committed
-		updateAvailable, currentVersion, newVersion, err := d.IsUpdateAvailable(dependency.Params{
-			Workdir:     params.Workdir,
-			GithubToken: params.ApiGithubToken,
-		})
-		if err != nil {
-			panic(err)
-		}
-		if !updateAvailable {
-			log.Infof(
-				"%q: update is NOT available, committed version %q, new version %q, skipping ...",
-				dn,
-				currentVersion,
-				newVersion,
-			)
-			continue
-		}
-		log.Infof(
-			"%q: update IS available, committed version %q, new version %q",
-			dn,
-			currentVersion,
-			newVersion,
-		)
-
-		var destinationBranchName string
-		if params.GitBranchTo != "" {
-			destinationBranchName = params.GitBranchTo
-		} else {
-			destinationBranchName = fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, dn, newVersion)
-		}
-
-		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
-
-		commitAlreadyExist, err := switchToBranch(destinationBranchName, commitMessage, repository, worktree)
-		if err != nil {
-			panic(err)
-		}
-		if commitAlreadyExist {
-			continue
-		}
-
-		// Set new dependency version
-		err = d.SetVersion(params.Workdir, newVersion)
-		if err != nil {
-			panic(err)
-		}
-
-		// Commit changes
-		log.Infof("Committing changes for files %q ...", d.Files())
-		for _, file := range d.Files() {
-			_, err = worktree.Add(file)
-			if err != nil {
-				panic(err)
-			}
-		}
-		opts := &git.CommitOptions{
-			Author: &object.Signature{
-				Name:  params.GitAuthorName,
-				Email: params.GitAuthorEmail,
-				When:  time.Now(),
-			},
-		}
-
-		// Sign commit
-		signKey := commitSignKey(
-			params.GitKeyringFilename,
-			params.GitKeyringPassphrase,
-			params.GitKeyringKeyId,
-		)
-		if signKey != nil {
-			log.Infof("Signing commit with keyring %q ...", params.GitKeyringFilename)
-			opts.SignKey = signKey
-		}
-		objHash, err := worktree.Commit(commitMessage, opts)
-		if err != nil {
-			panic(err)
-		}
-		_, err = repository.CommitObject(objHash)
-		if err != nil {
-			panic(err)
-		}
-
-		// Push to remote repository
-		if params.GitDoNotPush {
-			log.Infoln("Skipping git push because args")
-		} else {
-			log.Infof("Pushing to repository %q ...", params.GitUrl)
-			err = repository.Push(&git.PushOptions{
-				RemoteName: git.DefaultRemoteName,
-				Auth:       auth,
-			})
-			if err != nil {
-				panic(err)
-			}
-		}
-
-		// Pull request
-		switch params.PullRequestType {
-		case "gitea":
-			log.Infof(
-				"Creating Pull Request for Gitea at %q for branch %q ...",
-				params.PullRequestEndpoint,
-				destinationBranchName,
-			)
-			pullRequestGitea(
-				params.PullRequestEndpoint,
-				params.GitUsername,
-				params.GitPassword,
-				params.GitUrl,
-				params.GitBranchFrom,
-				destinationBranchName,
-				commitMessage,
-			)
-		}
+	for _, d := range deps {
+		processDependency(d, params, repo, wt, auth)
 	}
 
 	log.Info("Done")
