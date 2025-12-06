@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := build
 
 BUILD_DIR=./build
-BINARY_NAME=simplek8s-bot-depupd
+BINARY_NAME=simplek8s-depupd
 VERSION:=$(shell date --utc +%s)-$(shell git describe --tags --first-parent --dirty --always)
 export VERSION
 LDFLAGS=-X main.Version=${VERSION} -extldflags=-static -w -s
@@ -66,7 +66,7 @@ ${BUILD_DIR}/${BINARY_NAME}: _build_mkdir_output ${GO_SOURCE}
 			-trimpath \
 			-ldflags="${LDFLAGS}" \
 			-o "$@" \
-			./cmd/bot
+			./cmd/simplek8s-depupd
 
 .PHONY: build
 build: ${BUILD_DIR}/${BINARY_NAME} ## Build project binary.

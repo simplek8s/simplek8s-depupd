@@ -1,4 +1,4 @@
-package bot
+package depupd
 
 import (
 	"errors"

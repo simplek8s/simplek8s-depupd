@@ -4,7 +4,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/simplek8s/simplek8s-depupd/internal/pkg/bot"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/depupd"
 	"github.com/simplek8s/simplek8s-init/pkg/common"
 	log "github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"
@@ -20,7 +20,7 @@ func main() {
 	defer log.Debug("done")
 
 	app := &cli.App{
-		Name:    "simplek8s-bot-depupd",
+		Name:    "simplek8s-depupd",
 		Usage:   "Creates new pull requests when a dependency is updated.",
 		Version: Version,
 		Flags: []cli.Flag{
@@ -44,7 +44,7 @@ func main() {
 		},
 		Action: func(cCtx *cli.Context) error {
 			cli.VersionPrinter(cCtx)
-			bot.Update(bot.ParamsUpdate{
+			depupd.Update(depupd.ParamsUpdate{
 				Workdir:               cCtx.String(flagWorkdir.Name),
 				GitDoNotPush:          cCtx.Bool(flagGitDoNotPush.Name),
 				GitUrl:                cCtx.String(flagGitUrl.Name),

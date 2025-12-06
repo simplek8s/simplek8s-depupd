@@ -1,4 +1,4 @@
-ARG APPNAME=simplek8s-bot-depupd
+ARG APPNAME=simplek8s-depupd
 
 # Compile Golang program
 FROM golang:1.25 AS builder
