@@ -6,7 +6,6 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -182,7 +181,9 @@ func FetchHash(project string, ref string, token *string) (hash string, err erro
 
 func httpGetToObject(url string, bearer *string, v any) error {
 	request, err := http.NewRequest(http.MethodGet, url, nil)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	if bearer != nil && len(*bearer) > 0 {
 		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *bearer))
@@ -190,7 +191,9 @@ func httpGetToObject(url string, bearer *string, v any) error {
 
 	var response *http.Response
 	response, err = http.DefaultClient.Do(request)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
@@ -203,7 +206,9 @@ func httpGetToObject(url string, bearer *string, v any) error {
 	}
 
 	err = json.NewDecoder(response.Body).Decode(v)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	log.Debug(v)
 
 	return nil

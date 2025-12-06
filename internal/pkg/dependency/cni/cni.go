@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/github"
 )
 
@@ -26,7 +25,9 @@ func (d *DependencyCni) FetchCommittedVersion(params dependency.Params) (map[str
 
 func (d *DependencyCni) FetchLatestVersion(params dependency.Params) (string, error) {
 	version, err := github.FetchLatestTagName(githubRepository, &params.GithubToken)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	if string(version[0]) == "v" {
 		version = version[1:]
 	}
@@ -53,11 +54,15 @@ func (d *DependencyCni) GetCommitMessageFormat() string {
 func (d *DependencyCni) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch committed dependency version
 	currentVersions, err := d.FetchCommittedVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	for _, currentVersion := range currentVersions {
 		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)

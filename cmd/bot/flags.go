@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/urfave/cli/v2"
 )
 
@@ -160,7 +159,9 @@ var (
 
 func init() {
 	wd, err := os.Getwd()
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	flagWorkdir.Value = filepath.Join(wd, flagWorkdir.Value)
 	flagGitKeyringFilename.Value = filepath.Join(wd, flagGitKeyringFilename.Value)

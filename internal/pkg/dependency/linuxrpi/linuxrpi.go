@@ -8,7 +8,6 @@ import (
 	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/github"
 )
 
@@ -38,7 +37,9 @@ func (d *DependencyLinux) FetchLatestVersion(params dependency.Params) (version 
 	branch := "rpi-6.12.y"
 
 	hash, err := github.FetchHash(project, "heads/"+branch, &params.GithubToken)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	return hash, nil
 }
@@ -67,11 +68,15 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch committed dependency version
 	currentHashes, err := d.FetchCommittedVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Fetch latest online dependency version
 	newHash, err := d.FetchLatestVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	newVersion = GetKernelVersionFromHash(newHash, &params.GithubToken)
 
 	for _, currentHash := range currentHashes {
@@ -104,7 +109,9 @@ func GetKernelVersionFromHash(hash string, githubToken *string) string {
 	url := fmt.Sprintf("https://raw.githubusercontent.com/raspberrypi/linux/%s/Makefile", hash)
 
 	request, err := http.NewRequest(http.MethodGet, url, nil)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	if githubToken != nil && len(*githubToken) > 0 {
 		request.Header.Add("Authorization", fmt.Sprintf("Bearer %s", *githubToken))
@@ -112,7 +119,9 @@ func GetKernelVersionFromHash(hash string, githubToken *string) string {
 
 	var resp *http.Response
 	resp, err = http.Get(url)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer resp.Body.Close()
 
 	s := bufio.NewScanner(resp.Body)

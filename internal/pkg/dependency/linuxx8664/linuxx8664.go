@@ -8,7 +8,6 @@ import (
 	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
 type DependencyLinux struct {
@@ -50,7 +49,9 @@ func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version strin
 
 	var resp *http.Response
 	resp, err = http.Get(url)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer resp.Body.Close()
 
 	s := bufio.NewScanner(resp.Body)
@@ -89,11 +90,15 @@ func (d *DependencyLinux) GetCommitMessageFormat() string {
 func (d *DependencyLinux) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch committed dependency version
 	currentVersions, err := d.FetchCommittedVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	for _, currentVersion := range currentVersions {
 		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)

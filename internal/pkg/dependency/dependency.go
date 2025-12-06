@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-version"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
 type Params struct {
@@ -37,7 +36,9 @@ func FetchCommittedVersionByRegexp(params Params, files []string, rVersion *rege
 	for _, file := range files {
 		filename := filepath.Join(params.Workdir, file)
 		version, err := FetchVersionFromFilenameByRegexp(filename, rVersion)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		result[file] = version
 	}
 	return result, nil
@@ -46,16 +47,22 @@ func FetchCommittedVersionByRegexp(params Params, files []string, rVersion *rege
 // Returns true if newVersion is newest than currentVersion
 func CompareVersions(currentVersion string, newVersion string) bool {
 	o, err := version.NewVersion(currentVersion)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	n, err := version.NewVersion(newVersion)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	return n.GreaterThan(o)
 }
 
 func FetchVersionFromFilenameByRegexp(filename string, rVersion *regexp.Regexp) (string, error) {
 	groupName := "version"
 	file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer file.Close()
 
 	s := bufio.NewScanner(file)
@@ -75,7 +82,9 @@ func SetVersionForFilename(filename string, rLine *regexp.Regexp, newLine string
 	// Launch the next as a function, in order to close the file before call `os.WriteFile`
 	func() {
 		file, err := os.OpenFile(filename, os.O_RDONLY, 0644)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		defer file.Close()
 
 		s := bufio.NewScanner(file)

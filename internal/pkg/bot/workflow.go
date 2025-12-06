@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/simplek8s/simplek8s-init/pkg/common"
+
 	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
@@ -31,7 +33,6 @@ import (
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/nerdctl"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/runc"
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency/stern"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/gitea"
 	log "github.com/sirupsen/logrus"
 )
@@ -91,12 +92,16 @@ func commitSignKey(
 	keyringPassphrase string,
 	keyringKeyId string,
 ) *openpgp.Entity {
-	if keyringFilename != "" && common.CheckFileExists(keyringFilename) {
+	if keyringFilename != "" && common.IsPathExists(keyringFilename) {
 		f, err := os.OpenFile(keyringFilename, os.O_RDONLY, 0644)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		el, err := openpgp.ReadArmoredKeyRing(f)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		key := findEntityByKeyId(el, keyringKeyId)
 		if key == nil {
@@ -105,7 +110,9 @@ func commitSignKey(
 
 		if keyringPassphrase != "" {
 			err = decryptAllPrivateKeys(*key, []byte(keyringPassphrase))
-			common.CheckIfError(err)
+			if err != nil {
+				panic(err)
+			}
 		}
 
 		return key
@@ -149,7 +156,9 @@ func switchToBranch(
 
 	// Fetch all repository branches
 	branchIter, err := repository.References()
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer branchIter.Close()
 
 	// Get reference from destinationBranchName
@@ -166,10 +175,14 @@ func switchToBranch(
 	if create {
 		log.Infof("Creating new branch %q\n", destinationBranchName)
 		headRef, err := repository.Head()
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		ref = plumbing.NewHashReference(destinationBranch, headRef.Hash())
 		err = repository.Storer.SetReference(ref)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 	} else {
 		log.Infof("Committing to branch %q\n", destinationBranchName)
 	}
@@ -179,7 +192,9 @@ func switchToBranch(
 		From: ref.Hash(),
 		All:  true,
 	})
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer commitIter.Close()
 	for {
 		var commit *object.Commit
@@ -187,7 +202,9 @@ func switchToBranch(
 		if errors.Is(err, io.EOF) {
 			break
 		}
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		if commit.Message == commitMessage {
 			commitAlreadyExist = true
@@ -202,7 +219,9 @@ func switchToBranch(
 		Keep:   false,
 		Force:  true,
 	})
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	return
 }
@@ -216,13 +235,17 @@ func Update(params ParamsUpdate) {
 
 	// Create workdir
 	err := os.MkdirAll(params.Workdir, 0755)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Create `auth` by args
 	var auth transport.AuthMethod
-	if params.GitSshPrivateFilename != "" && common.CheckFileExists(params.GitSshPrivateFilename) {
+	if params.GitSshPrivateFilename != "" && common.IsPathExists(params.GitSshPrivateFilename) {
 		auth, err = ssh.NewPublicKeysFromFile(params.GitUsername, params.GitSshPrivateFilename, params.GitPassword)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 	} else {
 		auth = &http.BasicAuth{
 			Username: params.GitUsername,
@@ -233,7 +256,7 @@ func Update(params ParamsUpdate) {
 	// If repossitory does not exists, clone it
 	var repository *git.Repository
 	var worktree *git.Worktree
-	if !common.CheckFileExists(filepath.Join(params.Workdir, ".git")) {
+	if !common.IsPathExists(filepath.Join(params.Workdir, ".git")) {
 		log.Infof(
 			"Cloning repository %q for branch %q at %q ...",
 			params.GitUrl,
@@ -254,21 +277,29 @@ func Update(params ParamsUpdate) {
 				URL:               params.GitUrl,
 			},
 		)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		// Open worktree
 		worktree, err = repository.Worktree()
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 	} else {
 		log.Infof("Repository already exists at %q", params.Workdir)
 
 		// Open repository
 		repository, err = git.PlainOpen(params.Workdir)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		// Open worktree
 		worktree, err = repository.Worktree()
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		// Fetch all branches
 		log.Infof("Fetching from repository %q ...", params.GitUrl)
@@ -280,13 +311,17 @@ func Update(params ParamsUpdate) {
 		})
 		// Ignore "already up-to-date"
 		if !errors.Is(err, git.NoErrAlreadyUpToDate) {
-			common.CheckIfError(err)
+			if err != nil {
+				panic(err)
+			}
 		}
 
 		// Fetch latest commit from branch
 		var ref *plumbing.Reference
 		ref, err = repository.Reference(plumbing.NewRemoteReferenceName(git.DefaultRemoteName, params.GitBranchFrom), true)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		hash := ref.Hash()
 
 		// Reset Hard current worktree
@@ -295,7 +330,9 @@ func Update(params ParamsUpdate) {
 			Commit: hash,
 			Mode:   git.HardReset,
 		})
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 	}
 
 	// For each dependency
@@ -323,7 +360,9 @@ func Update(params ParamsUpdate) {
 			Workdir:     params.Workdir,
 			GithubToken: params.ApiGithubToken,
 		})
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		if !updateAvailable {
 			log.Infof(
 				"%q: update is NOT available, committed version %q, new version %q, skipping ...",
@@ -350,20 +389,26 @@ func Update(params ParamsUpdate) {
 		commitMessage := fmt.Sprintf(d.GetCommitMessageFormat(), newVersion)
 
 		commitAlreadyExist, err := switchToBranch(destinationBranchName, commitMessage, repository, worktree)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		if commitAlreadyExist {
 			continue
 		}
 
 		// Set new dependency version
 		err = d.SetVersion(params.Workdir, newVersion)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		// Commit changes
 		log.Infof("Committing changes for files %q ...", d.Files())
 		for _, file := range d.Files() {
 			_, err = worktree.Add(file)
-			common.CheckIfError(err)
+			if err != nil {
+				panic(err)
+			}
 		}
 		opts := &git.CommitOptions{
 			Author: &object.Signature{
@@ -384,9 +429,13 @@ func Update(params ParamsUpdate) {
 			opts.SignKey = signKey
 		}
 		objHash, err := worktree.Commit(commitMessage, opts)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 		_, err = repository.CommitObject(objHash)
-		common.CheckIfError(err)
+		if err != nil {
+			panic(err)
+		}
 
 		// Push to remote repository
 		if params.GitDoNotPush {
@@ -397,7 +446,9 @@ func Update(params ParamsUpdate) {
 				RemoteName: git.DefaultRemoteName,
 				Auth:       auth,
 			})
-			common.CheckIfError(err)
+			if err != nil {
+				panic(err)
+			}
 		}
 
 		// Pull request
@@ -450,7 +501,9 @@ func pullRequestGitea(
 	// Fetch labels
 	var labelId int64
 	labels, err := g.GetAllLabels(owner, repo, nil, nil)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	for _, label := range labels {
 		if label.Name == "upgrade" {
 			labelId = label.Id
@@ -468,5 +521,7 @@ func pullRequestGitea(
 	var r []byte
 	r, err = g.CreatePullRequest(owner, repo, body)
 	log.WithField("r", string(r)).Debug()
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 }

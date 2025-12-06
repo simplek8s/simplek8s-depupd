@@ -6,7 +6,6 @@ import (
 	"regexp"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 	"github.com/jlsalvador/simplek8s-depupd/pkg/github"
 )
 
@@ -54,11 +53,15 @@ func (d *DependencyRunc) GetCommitMessageFormat() string {
 func (d *DependencyRunc) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch committed dependency version
 	currentVersions, err := d.FetchCommittedVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	for _, currentVersion := range currentVersions {
 		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)

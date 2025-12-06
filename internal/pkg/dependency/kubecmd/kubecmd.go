@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
 )
 
 type DependencyKubecmd struct {
@@ -31,7 +30,9 @@ func (d *DependencyKubecmd) FetchCommittedVersion(params dependency.Params) (map
 func (d *DependencyKubecmd) FetchLatestVersion(params dependency.Params) (version string, err error) {
 	url := "https://dl.k8s.io/release/stable.txt"
 	resp, err := http.Get(url)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
@@ -39,7 +40,9 @@ func (d *DependencyKubecmd) FetchLatestVersion(params dependency.Params) (versio
 	}
 
 	vBytes, err := io.ReadAll(resp.Body)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	version = string(vBytes)
 	if string(version[0]) == "v" {
@@ -68,11 +71,15 @@ func (d *DependencyKubecmd) GetCommitMessageFormat() string {
 func (d *DependencyKubecmd) IsUpdateAvailable(params dependency.Params) (updateAvailable bool, currentVersion string, newVersion string, err error) {
 	// Fetch committed dependency version
 	currentVersions, err := d.FetchCommittedVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	// Fetch latest online dependency version
 	newVersion, err = d.FetchLatestVersion(params)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 
 	for _, currentVersion := range currentVersions {
 		updateAvailable = dependency.CompareVersions(currentVersion, newVersion)

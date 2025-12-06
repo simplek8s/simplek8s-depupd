@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/bot"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/common"
+	"github.com/simplek8s/simplek8s-init/pkg/common"
 	log "github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"
 )
@@ -68,5 +68,7 @@ func main() {
 	}
 
 	err := app.Run(os.Args)
-	common.CheckIfError(err)
+	if err != nil {
+		panic(err)
+	}
 }
