@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
-	"github.com/jlsalvador/simplek8s-depupd/pkg/github"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/simplek8s/simplek8s-depupd/pkg/github"
 )
 
 type DependencyKubectx struct {

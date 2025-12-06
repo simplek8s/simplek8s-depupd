@@ -3,7 +3,7 @@ package github
 import (
 	"testing"
 
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency"
 )
 
 func TestFetchGithubLatestTagName(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/bot"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/bot"
 	"github.com/simplek8s/simplek8s-init/pkg/common"
 	log "github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"

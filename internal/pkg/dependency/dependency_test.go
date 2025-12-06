@@ -3,7 +3,7 @@ package dependency_test
 import (
 	"testing"
 
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency"
 )
 
 func TestRegexpVersion(t *testing.T) {

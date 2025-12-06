@@ -10,7 +10,7 @@ import (
 	"testing"
 	"text/template"
 
-	"github.com/jlsalvador/simplek8s-depupd/internal/pkg/dependency"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency"
 )
 
 var tmplConfigRpi4 = template.Must(template.New(``).Parse(`BR2_aarch64=y

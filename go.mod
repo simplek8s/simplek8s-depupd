@@ -1,4 +1,4 @@
-module github.com/jlsalvador/simplek8s-depupd
+module github.com/simplek8s/simplek8s-depupd
 
 go 1.25
 
