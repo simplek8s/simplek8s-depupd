@@ -44,7 +44,7 @@ func (d *DependencyLinux) FetchLatestVersion(_ dependency.Params) (version strin
 		"patch": "",
 		"extra": "",
 	}
-	tag := "linux-6.12.y"
+	tag := "linux-6.18.y"
 	url := fmt.Sprintf("https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/plain/Makefile?h=%s", tag)
 
 	var resp *http.Response
