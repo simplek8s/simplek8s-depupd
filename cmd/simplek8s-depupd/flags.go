@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	CATEGORY_API         = "Api"
-	CATEGORY_GIT         = "Git"
-	CATEGORY_PULLREQUEST = "Pull request"
+	CATEGORY_API           = "Api"
+	CATEGORY_GIT           = "Git"
+	CATEGORY_PULLREQUEST   = "Pull request"
+	CATEGORY_NOTIFICATIONS = "Notifications"
 
 	PULLREQUEST_TYPE_GITEA = "gitea"
 	PULLREQUEST_TYPE_NONE  = "none"
@@ -144,6 +145,16 @@ var (
 		EnvVars:  []string{"BOT_DEPUPD_PULLREQUEST_ENDPOINT"},
 		Name:     "pullrequest-endpoint",
 		Value:    "https://git.example.org/api/v1/",
+	}
+)
+
+// Notifications
+var (
+	flagNtfyUrl = &cli.StringFlag{
+		Category: CATEGORY_NOTIFICATIONS,
+		EnvVars:  []string{"BOT_DEPUPD_NTFY_URL"},
+		Name:     "ntfy-url",
+		Usage:    "e.g. https://ntfy.sh/mytopic",
 	}
 )
 

@@ -34,6 +34,7 @@ import (
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/runc"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/stern"
 	"github.com/simplek8s/simplek8s-depupd/pkg/gitea"
+	"github.com/simplek8s/simplek8s-depupd/pkg/ntfy"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -139,6 +140,8 @@ type ParamsUpdate struct {
 	PullRequestEndpoint   string
 	// Optional. Authenticated requests get a higher rate limit.
 	ApiGithubToken string
+	// Optional. If provided, send notifycation through ntfy.sh.
+	NtfyUrl string
 }
 
 func switchToBranch(
@@ -373,6 +376,10 @@ func commitChanges(d dependency.Dependency, wt *git.Worktree, params ParamsUpdat
 		if err != nil {
 			panic(err)
 		}
+	}
+
+	if params.NtfyUrl != "" {
+		ntfy.SendNotification(params.NtfyUrl, strings.NewReader(commitMsg))
 	}
 
 	if params.PullRequestType == "gitea" {

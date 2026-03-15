@@ -40,6 +40,7 @@ func main() {
 			flagGitNewBranchPrefix,
 			flagPullRequestType,
 			flagPullRequestEndpoint,
+			flagNtfyUrl,
 			flagApiGithubToken,
 		},
 		Action: func(cCtx *cli.Context) error {
@@ -61,6 +62,7 @@ func main() {
 				GitAuthorEmail:        cCtx.String(flagGitAuthorEmail.Name),
 				PullRequestType:       cCtx.String(flagPullRequestType.Name),
 				PullRequestEndpoint:   cCtx.String(flagPullRequestEndpoint.Name),
+				NtfyUrl:               cCtx.String(flagNtfyUrl.Name),
 				ApiGithubToken:        cCtx.String(flagApiGithubToken.Name),
 			})
 			return nil
