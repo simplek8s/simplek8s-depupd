@@ -138,10 +138,14 @@ type ParamsUpdate struct {
 	GitAuthorEmail        string
 	PullRequestType       string
 	PullRequestEndpoint   string
+	// Optional. If provided, send notifycation through ntfy.sh.
+	NtfyClick    string
+	NtfyIcon     string
+	NtfyPriority string
+	NtfyTags     string
+	NtfyUrl      string
 	// Optional. Authenticated requests get a higher rate limit.
 	ApiGithubToken string
-	// Optional. If provided, send notifycation through ntfy.sh.
-	NtfyUrl string
 }
 
 func switchToBranch(
@@ -379,7 +383,15 @@ func commitChanges(d dependency.Dependency, wt *git.Worktree, params ParamsUpdat
 	}
 
 	if params.NtfyUrl != "" {
-		ntfy.SendNotification(params.NtfyUrl, strings.NewReader(commitMsg))
+		ntfy.SendNotification(
+			params.NtfyUrl,
+			strings.NewReader(commitMsg),
+			&ntfy.Options{
+				Click:    params.NtfyClick,
+				Icon:     params.NtfyIcon,
+				Priority: params.NtfyPriority,
+				Tags:     params.NtfyTags,
+			})
 	}
 
 	if params.PullRequestType == "gitea" {

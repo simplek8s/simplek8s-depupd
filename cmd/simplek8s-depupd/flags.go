@@ -150,6 +150,30 @@ var (
 
 // Notifications
 var (
+	flagNtfyClick = &cli.StringFlag{
+		Category: CATEGORY_NOTIFICATIONS,
+		EnvVars:  []string{"BOT_DEPUPD_NTFY_CLICK"},
+		Name:     "ntfy-click",
+		Usage:    "e.g. https://example.org",
+	}
+	flagNtfyIcon = &cli.StringFlag{
+		Category: CATEGORY_NOTIFICATIONS,
+		EnvVars:  []string{"BOT_DEPUPD_NTFY_ICON"},
+		Name:     "ntfy-icon",
+		Usage:    "e.g. https://simplek8s.org/favicon.png",
+	}
+	flagNtfyPriority = &cli.StringFlag{
+		Category: CATEGORY_NOTIFICATIONS,
+		EnvVars:  []string{"BOT_DEPUPD_NTFY_PRIORITY"},
+		Name:     "ntfy-priority",
+		Usage:    "e.g. low",
+	}
+	flagNtfyTags = &cli.StringFlag{
+		Category: CATEGORY_NOTIFICATIONS,
+		EnvVars:  []string{"BOT_DEPUPD_NTFY_TAGS"},
+		Name:     "ntfy-tags",
+		Usage:    "e.g. horse,unicorn",
+	}
 	flagNtfyUrl = &cli.StringFlag{
 		Category: CATEGORY_NOTIFICATIONS,
 		EnvVars:  []string{"BOT_DEPUPD_NTFY_URL"},
