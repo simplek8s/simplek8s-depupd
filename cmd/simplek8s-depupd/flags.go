@@ -45,7 +45,7 @@ var (
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_USERNAME"},
 		Name:     "git-username",
-		Value:    "simplek8s-bot-depupd",
+		Value:    "simplek8s-depupd",
 	}
 
 	flagGitPassword = &cli.StringFlag{
