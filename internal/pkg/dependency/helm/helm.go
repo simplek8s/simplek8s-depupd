@@ -40,6 +40,24 @@ func (d *DependencyHelm) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture tarballs, which
+// get.helm.sh publishes next to each one.
+func (d *DependencyHelm) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	var targets []dependency.ChecksumTarget
+	for _, arch := range []struct{ label, arch string }{
+		{label: "x86_64", arch: "amd64"},
+		{label: "aarch64", arch: "arm64"},
+	} {
+		asset := fmt.Sprintf("helm-v%s-linux-%s.tar.gz", version, arch.arch)
+		targets = append(targets, dependency.ChecksumTarget{
+			Label: arch.label,
+			URL:   "https://get.helm.sh/" + asset + ".sha256sum",
+			Asset: asset,
+		})
+	}
+	return dependency.FetchChecksums(targets)
+}
+
 func (d *DependencyHelm) Files() []string {
 	return files
 }

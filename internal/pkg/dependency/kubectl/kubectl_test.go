@@ -1,4 +1,4 @@
-package kubecmd
+package kubectl
 
 import (
 	"bytes"
@@ -11,7 +11,7 @@ import (
 )
 
 func TestName(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubectl{}
 
 	want := "k8s"
 	got := d.Name()
@@ -21,8 +21,8 @@ func TestName(t *testing.T) {
 }
 
 func TestFiles(t *testing.T) {
-	want := []string{"rootfs-overlay/usr/share/factory/usr/local/bin/kubecmd"}
-	d := DependencyKubecmd{}
+	want := []string{"rootfs-overlay/usr/share/factory/usr/local/bin/kubectl"}
+	d := DependencyKubectl{}
 	got := d.Files()
 
 	if !reflect.DeepEqual(got, want) {
@@ -31,7 +31,7 @@ func TestFiles(t *testing.T) {
 }
 
 func TestFetchLatestVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubectl{}
 
 	version, err := d.FetchLatestVersion(dependency.Params{})
 	if err != nil {
@@ -53,7 +53,7 @@ INSTALL_PLATFORM="linux"
 `)
 
 func TestFetchCommittedVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubectl{}
 	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
 		d.Files()[0]: testFileCurrentVersion,
 	})
@@ -81,7 +81,7 @@ INSTALL_PLATFORM="linux"
 `)
 
 func TestSetVersion(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubectl{}
 	workdir := dependency.TestPrepareWorkdir(t, map[string][]byte{
 		d.Files()[0]: testFileCurrentVersion,
 	})
@@ -98,8 +98,39 @@ func TestSetVersion(t *testing.T) {
 	}
 }
 
+func TestFetchLatestChecksums(t *testing.T) {
+	d := DependencyKubectl{}
+
+	version, err := d.FetchLatestVersion(dependency.Params{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	checksums, err := d.FetchLatestChecksums(dependency.Params{}, version)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{
+		"kubectl-x86_64",
+		"kubectl-aarch64",
+		"kubeadm-x86_64",
+		"kubeadm-aarch64",
+		"kubelet-x86_64",
+		"kubelet-aarch64",
+	}
+	if len(checksums) != len(want) {
+		t.Fatalf("got %d checksums, want %d: %v", len(checksums), len(want), checksums)
+	}
+	for _, label := range want {
+		if !dependency.RegExpSha256.MatchString(checksums[label]) {
+			t.Fatalf("%q is not a sha256: %q", label, checksums[label])
+		}
+	}
+}
+
 func TestGetCommitMessageFormat(t *testing.T) {
-	d := DependencyKubecmd{}
+	d := DependencyKubectl{}
 	want := "rootfs: upgrade k8s to %s"
 	got := d.GetCommitMessageFormat()
 	if got != want {

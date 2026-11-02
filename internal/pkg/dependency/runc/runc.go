@@ -42,6 +42,16 @@ func (d *DependencyRunc) SetVersion(workdir string, version string) error {
 	return dependency.SetVersionForFilename(filename, rInstallVersion, fmt.Sprintf("INSTALL_VERSION=\"%s\"\n", version))
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture binaries. The
+// release ships a single signed runc.sha256sum covering every architecture.
+func (d *DependencyRunc) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	url := "https://github.com/opencontainers/runc/releases/download/v" + version + "/runc.sha256sum"
+	return dependency.FetchChecksums([]dependency.ChecksumTarget{
+		{Label: "x86_64", URL: url, Asset: "runc.amd64"},
+		{Label: "aarch64", URL: url, Asset: "runc.arm64"},
+	})
+}
+
 func (d *DependencyRunc) Files() []string {
 	return files
 }

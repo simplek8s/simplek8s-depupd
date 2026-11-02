@@ -40,6 +40,26 @@ func (d *DependencyKubectx) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of the kubectx and kubens tarballs
+// from the release checksums file.
+func (d *DependencyKubectx) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	url := "https://github.com/ahmetb/kubectx/releases/download/v" + version + "/checksums.txt"
+	var targets []dependency.ChecksumTarget
+	for _, name := range []string{"kubectx", "kubens"} {
+		for _, arch := range []struct{ label, arch string }{
+			{label: "x86_64", arch: "x86_64"},
+			{label: "aarch64", arch: "arm64"},
+		} {
+			targets = append(targets, dependency.ChecksumTarget{
+				Label: name + "-" + arch.label,
+				URL:   url,
+				Asset: fmt.Sprintf("%s_v%s_linux_%s.tar.gz", name, version, arch.arch),
+			})
+		}
+	}
+	return dependency.FetchChecksums(targets)
+}
+
 func (d *DependencyKubectx) Files() []string {
 	return files
 }

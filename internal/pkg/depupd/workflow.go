@@ -26,11 +26,13 @@ import (
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/cri_tools"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/helm"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/k9s"
-	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/kubecmd"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/kubectl"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/kubectx"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/linuxrpi"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/linuxx8664"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/moby"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/nerdctl"
+	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/nodectl"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/runc"
 	"github.com/simplek8s/simplek8s-depupd/internal/pkg/dependency/stern"
 	"github.com/simplek8s/simplek8s-depupd/pkg/gitea"
@@ -436,6 +438,21 @@ func processDependency(
 	}
 	log.Infof("%q: update available (%s -> %s)", name, currentVersion, newVersion)
 
+	// Resolve the checksums of the new version before touching the worktree: the
+	// wrappers pin them, and an upstream checksum that can not be resolved must
+	// abort before a branch is created.
+	var checksums map[string]string
+	if checksummed, ok := d.(dependency.Checksummed); ok {
+		log.Infof("%q: fetching checksums for %s ...", name, newVersion)
+		checksums, err = checksummed.FetchLatestChecksums(dependency.Params{
+			Workdir:     params.Workdir,
+			GithubToken: params.ApiGithubToken,
+		}, newVersion)
+		if err != nil {
+			panic(err)
+		}
+	}
+
 	branch := params.GitBranchTo
 	if branch == "" {
 		branch = fmt.Sprintf("%s%s-%s", params.GitNewBranchPrefix, name, newVersion)
@@ -454,6 +471,14 @@ func processDependency(
 	err = d.SetVersion(params.Workdir, newVersion)
 	if err != nil {
 		panic(err)
+	}
+
+	if checksums != nil {
+		log.Infof("%q: updating checksums ...", name)
+		err = dependency.SetChecksums(params.Workdir, d.Files(), checksums)
+		if err != nil {
+			panic(err)
+		}
 	}
 
 	commitChanges(d, wt, params, branch, commitMsg, repo, auth)
@@ -485,9 +510,11 @@ func Update(params ParamsUpdate) {
 		&cni.DependencyCni{},
 		&helm.DependencyHelm{},
 		&k9s.DependencyK9s{},
-		&kubecmd.DependencyKubecmd{},
+		&kubectl.DependencyKubectl{},
 		&kubectx.DependencyKubectx{},
+		&moby.DependencyMoby{},
 		&nerdctl.DependencyNerdctl{},
+		&nodectl.DependencyNodectl{},
 		&stern.DependencyStern{},
 	}
 

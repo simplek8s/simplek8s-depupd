@@ -43,6 +43,24 @@ func (d *DependencyCni) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture tarballs, which
+// the release publishes next to each one.
+func (d *DependencyCni) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	var targets []dependency.ChecksumTarget
+	for _, arch := range []struct{ label, arch string }{
+		{label: "x86_64", arch: "amd64"},
+		{label: "aarch64", arch: "arm64"},
+	} {
+		asset := fmt.Sprintf("cni-plugins-linux-%s-v%s.tgz", arch.arch, version)
+		targets = append(targets, dependency.ChecksumTarget{
+			Label: arch.label,
+			URL:   "https://github.com/containernetworking/plugins/releases/download/v" + version + "/" + asset + ".sha256",
+			Asset: asset,
+		})
+	}
+	return dependency.FetchChecksums(targets)
+}
+
 func (d *DependencyCni) Files() []string {
 	return []string{"rootfs-overlay/usr/share/factory/opt/cni/bin/bridge"}
 }

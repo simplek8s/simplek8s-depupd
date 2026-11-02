@@ -40,6 +40,16 @@ func (d *DependencyK9s) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture tarballs from
+// the release checksums file.
+func (d *DependencyK9s) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	url := "https://github.com/derailed/k9s/releases/download/v" + version + "/checksums.sha256"
+	return dependency.FetchChecksums([]dependency.ChecksumTarget{
+		{Label: "x86_64", URL: url, Asset: "k9s_Linux_amd64.tar.gz"},
+		{Label: "aarch64", URL: url, Asset: "k9s_Linux_arm64.tar.gz"},
+	})
+}
+
 func (d *DependencyK9s) Files() []string {
 	return files
 }

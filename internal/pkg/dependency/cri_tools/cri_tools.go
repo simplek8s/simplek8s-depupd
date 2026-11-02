@@ -40,6 +40,24 @@ func (d *DependencyCriTools) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of the crictl and critest tarballs,
+// which the release publishes as a bare hash next to each one.
+func (d *DependencyCriTools) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	var targets []dependency.ChecksumTarget
+	for _, name := range []string{"crictl", "critest"} {
+		for _, arch := range []struct{ label, arch string }{
+			{label: "x86_64", arch: "amd64"},
+			{label: "aarch64", arch: "arm64"},
+		} {
+			targets = append(targets, dependency.ChecksumTarget{
+				Label: name + "-" + arch.label,
+				URL:   fmt.Sprintf("https://github.com/kubernetes-sigs/cri-tools/releases/download/v%s/%s-v%s-linux-%s.tar.gz.sha256", version, name, version, arch.arch),
+			})
+		}
+	}
+	return dependency.FetchChecksums(targets)
+}
+
 func (d *DependencyCriTools) Files() []string {
 	return files
 }

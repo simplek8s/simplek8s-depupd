@@ -26,6 +26,16 @@ type Dependency interface {
 	GetCommitMessageFormat() string
 }
 
+// Checksummed is implemented by the dependencies whose wrappers pin the sha256
+// of every artifact they download (EXPECTED_SHA256). Dependencies managing
+// something else, like the Linux refs, only implement Dependency.
+type Checksummed interface {
+	// FetchLatestChecksums returns the expected sha256 for every
+	// EXPECTED_SHA256 assignment of the dependency wrappers, keyed by the
+	// `case` label of its branch (ChecksumLabelTopLevel outside a branch).
+	FetchLatestChecksums(params Params, version string) (map[string]string, error)
+}
+
 const RegExpVersionPattern = `(?P<version>(?:v)?\d+\.\d+\.\d+(?:-([\.\w]+))?)`
 
 var RegExpVersion = regexp.MustCompile(`^` + RegExpVersionPattern + `$`)

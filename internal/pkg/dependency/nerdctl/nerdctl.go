@@ -40,6 +40,16 @@ func (d *DependencyNerdctl) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture tarballs from
+// the release SHA256SUMS file.
+func (d *DependencyNerdctl) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	url := "https://github.com/containerd/nerdctl/releases/download/v" + version + "/SHA256SUMS"
+	return dependency.FetchChecksums([]dependency.ChecksumTarget{
+		{Label: "x86_64", URL: url, Asset: fmt.Sprintf("nerdctl-%s-linux-amd64.tar.gz", version)},
+		{Label: "aarch64", URL: url, Asset: fmt.Sprintf("nerdctl-%s-linux-arm64.tar.gz", version)},
+	})
+}
+
 func (d *DependencyNerdctl) Files() []string {
 	return files
 }

@@ -40,6 +40,16 @@ func (d *DependencyStern) SetVersion(workdir string, version string) error {
 	)
 }
 
+// FetchLatestChecksums resolves the sha256 of both architecture tarballs from
+// the release checksums file.
+func (d *DependencyStern) FetchLatestChecksums(params dependency.Params, version string) (map[string]string, error) {
+	url := "https://github.com/stern/stern/releases/download/v" + version + "/checksums.txt"
+	return dependency.FetchChecksums([]dependency.ChecksumTarget{
+		{Label: "x86_64", URL: url, Asset: fmt.Sprintf("stern_%s_linux_amd64.tar.gz", version)},
+		{Label: "aarch64", URL: url, Asset: fmt.Sprintf("stern_%s_linux_arm64.tar.gz", version)},
+	})
+}
+
 func (d *DependencyStern) Files() []string {
 	return files
 }
