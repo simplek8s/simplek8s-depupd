@@ -121,7 +121,7 @@ mrproper: clean ## Remove all generated files.
 ##@ Release
 
 .PHONY: publish
-publish:
+publish: ## Publish container image.
 	docker buildx build \
 		--platform linux/amd64,linux/arm64 \
 		--push \
