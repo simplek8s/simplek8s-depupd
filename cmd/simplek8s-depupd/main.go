@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 
@@ -48,6 +49,9 @@ func main() {
 			flagApiGithubToken,
 		},
 		Action: func(cCtx *cli.Context) error {
+			if cCtx.String(flagGitUrl.Name) == "" {
+				return fmt.Errorf("git-url is required (flag or BOT_DEPUPD_GIT_URL)")
+			}
 			cli.VersionPrinter(cCtx)
 			depupd.Update(depupd.ParamsUpdate{
 				Workdir:               cCtx.String(flagWorkdir.Name),

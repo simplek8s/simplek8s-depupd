@@ -98,8 +98,7 @@ var (
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_URL"},
 		Name:     "git-url",
-		//Value: "ssh://git@example.org/simplek8s/simplek8s-buildroot.git",
-		Value: "https://git.example.org/simplek8s/simplek8s-buildroot.git",
+		Usage:    "Git repository to update (or set BOT_DEPUPD_GIT_URL)",
 	}
 
 	flagGitBranchFrom = &cli.StringFlag{
@@ -144,7 +143,7 @@ var (
 		Category: CATEGORY_PULLREQUEST,
 		EnvVars:  []string{"BOT_DEPUPD_PULLREQUEST_ENDPOINT"},
 		Name:     "pullrequest-endpoint",
-		Value:    "https://git.example.org/api/v1/",
+		Usage:    "e.g. https://git.example.org/api/v1/ (or set BOT_DEPUPD_PULLREQUEST_ENDPOINT)",
 	}
 )
 

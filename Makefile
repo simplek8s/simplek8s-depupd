@@ -2,6 +2,7 @@
 
 BUILD_DIR=./build
 BINARY_NAME=simplek8s-depupd
+REGISTRY ?= localhost/simplek8s
 VERSION:=$(shell date --utc +%s)-$(shell git describe --tags --first-parent --dirty --always)
 export VERSION
 LDFLAGS=-X main.Version=${VERSION} -extldflags=-static -w -s
@@ -125,5 +126,5 @@ publish: ## Publish container image.
 	docker buildx build \
 		--platform linux/amd64,linux/arm64 \
 		--push \
-		-t registry.example.org/simplek8s/${BINARY_NAME} \
+		-t ${REGISTRY}/${BINARY_NAME} \
 		.
