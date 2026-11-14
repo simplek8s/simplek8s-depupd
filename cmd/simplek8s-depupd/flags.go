@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/urfave/cli/v2"
 )
@@ -17,6 +18,8 @@ const (
 
 	PULLREQUEST_TYPE_GITEA = "gitea"
 	PULLREQUEST_TYPE_NONE  = "none"
+
+	FLAG_GIT_PASSWORD = "git-password"
 )
 
 var (
@@ -49,10 +52,15 @@ var (
 	}
 
 	flagGitPassword = &cli.StringFlag{
+		// Secrets read from a file usually end with a newline, and cli uses the
+		// file content verbatim; trim it (and any stray whitespace) here.
+		Action: func(cCtx *cli.Context, v string) error {
+			return cCtx.Set(FLAG_GIT_PASSWORD, strings.TrimSpace(v))
+		},
 		Category: CATEGORY_GIT,
 		EnvVars:  []string{"BOT_DEPUPD_GIT_PASSWORD"},
 		FilePath: "./private/passwd",
-		Name:     "git-password",
+		Name:     FLAG_GIT_PASSWORD,
 	}
 
 	flagGitSshPrivateFilename = &cli.StringFlag{
