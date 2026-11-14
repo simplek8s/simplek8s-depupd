@@ -26,3 +26,7 @@ from the git-ignored `./private` directory:
 | `BOT_DEPUPD_GIT_KEYRING_PASSPHRASE` | `--git-keyring-passphrase` |
 | `BOT_DEPUPD_PULLREQUEST_ENDPOINT` | `--pullrequest-endpoint` |
 | `BOT_DEPUPD_API_GITHUB_TOKEN` | `--github-token` |
+
+## License
+
+Licensed under the Apache License, Version 2.0, see [LICENSE](LICENSE).
