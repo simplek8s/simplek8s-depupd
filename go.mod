@@ -1,6 +1,6 @@
 module github.com/simplek8s/simplek8s-depupd
 
-go 1.25
+go 1.27
 
 require (
 	github.com/ProtonMail/go-crypto v1.3.0

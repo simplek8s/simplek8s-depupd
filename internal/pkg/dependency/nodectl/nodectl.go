@@ -45,7 +45,7 @@ func (d *DependencyNodectl) fetchSums() (map[string]map[string]string, error) {
 	}
 
 	sums := map[string]map[string]string{}
-	for _, line := range strings.Split(string(body), "\n") {
+	for line := range strings.SplitSeq(string(body), "\n") {
 		match := rSumLine.FindStringSubmatch(strings.TrimSpace(line))
 		if match == nil {
 			continue

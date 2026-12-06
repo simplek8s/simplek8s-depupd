@@ -200,7 +200,7 @@ func scanChecksums(filename string) ([]checksumSlot, []string, error) {
 // the usual `<checksum>  <filename>` format and PGP-signed bodies (whose
 // headers are ignored) are supported.
 func lookupChecksum(body string, filename string) (string, error) {
-	for _, line := range strings.Split(body, "\n") {
+	for line := range strings.SplitSeq(body, "\n") {
 		match := RegExpChecksumLine.FindStringSubmatch(strings.TrimSpace(line))
 		if match == nil {
 			continue

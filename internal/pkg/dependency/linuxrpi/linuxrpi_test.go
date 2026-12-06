@@ -76,7 +76,7 @@ BR2_LINUX_KERNEL_DTB_IS_SELF_BUILT=y
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="broadcom/bcm2712-rpi-5-b"
 `))
 
-func tmplMust(tmpl *template.Template, data map[string]interface{}) []byte {
+func tmplMust(tmpl *template.Template, data map[string]any) []byte {
 	wr := new(bytes.Buffer)
 	if err := tmpl.Execute(wr, data); err != nil {
 		panic(err)
@@ -95,14 +95,14 @@ var testCases = map[string]struct {
 	"configs/simplek8s_raspberrypi4_64.defconfig": {
 		filename:       "configs/simplek8s_raspberrypi4_64.defconfig",
 		currentVersion: "fad58933544bb2a7b7db92847c25c79a83171fa6",
-		currentContent: tmplMust(tmplConfigRpi4, map[string]interface{}{"Version": "fad58933544bb2a7b7db92847c25c79a83171fa6"}),
-		newContent:     tmplMust(tmplConfigRpi4, map[string]interface{}{"Version": newVersion}),
+		currentContent: tmplMust(tmplConfigRpi4, map[string]any{"Version": "fad58933544bb2a7b7db92847c25c79a83171fa6"}),
+		newContent:     tmplMust(tmplConfigRpi4, map[string]any{"Version": newVersion}),
 	},
 	"configs/simplek8s_raspberrypi5.defconfig": {
 		filename:       "configs/simplek8s_raspberrypi5.defconfig",
 		currentVersion: "1fec5aa6ef7497ff57d5e52e126ab370811ec024",
-		currentContent: tmplMust(tmplConfigRpi5, map[string]interface{}{"Version": "1fec5aa6ef7497ff57d5e52e126ab370811ec024"}),
-		newContent:     tmplMust(tmplConfigRpi5, map[string]interface{}{"Version": newVersion}),
+		currentContent: tmplMust(tmplConfigRpi5, map[string]any{"Version": "1fec5aa6ef7497ff57d5e52e126ab370811ec024"}),
+		newContent:     tmplMust(tmplConfigRpi5, map[string]any{"Version": newVersion}),
 	},
 }
 
