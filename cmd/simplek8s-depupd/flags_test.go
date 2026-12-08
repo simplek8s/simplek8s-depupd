@@ -8,7 +8,7 @@ import (
 	"github.com/urfave/cli/v2"
 )
 
-// unsetGitPasswordEnv makes sure BOT_DEPUPD_GIT_PASSWORD does not take
+// unsetGitPasswordEnv makes sure DEPUPD_GIT_PASSWORD does not take
 // precedence over the source under test.
 func unsetGitPasswordEnv(t *testing.T) {
 	t.Helper()
@@ -72,7 +72,7 @@ func TestGitPasswordFromFlagIsTrimmed(t *testing.T) {
 func TestGitPasswordFromEnvIsTrimmed(t *testing.T) {
 	unsetGitPasswordEnv(t)
 
-	t.Setenv("BOT_DEPUPD_GIT_PASSWORD", "s3cr3t\n")
+	t.Setenv("DEPUPD_GIT_PASSWORD", "s3cr3t\n")
 
 	if got := runGitPassword(t, []string{"test"}); got != "s3cr3t" {
 		t.Fatalf("git-password = %q, want %q", got, "s3cr3t")

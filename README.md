@@ -10,8 +10,8 @@ the same commit.
 ## Configuration
 
 The repository to update has no default: it must be given with `--git-url`
-or `BOT_DEPUPD_GIT_URL`. The same applies to the pull request endpoint
-(`--pullrequest-endpoint` / `BOT_DEPUPD_PULLREQUEST_ENDPOINT`) and the image
+or `DEPUPD_GIT_URL`. The same applies to the pull request endpoint
+(`--pullrequest-endpoint` / `DEPUPD_PULLREQUEST_ENDPOINT`) and the image
 registry for `make publish` (`REGISTRY`).
 
 Credentials are read from environment variables first and, as a fallback,
@@ -19,13 +19,13 @@ from the git-ignored `./private` directory:
 
 | Variable | Flag |
 | --- | --- |
-| `BOT_DEPUPD_GIT_URL` | `--git-url` |
-| `BOT_DEPUPD_GIT_USERNAME` | `--git-username` |
-| `BOT_DEPUPD_GIT_PASSWORD` | `--git-password` (or file `./private/passwd`) |
-| `BOT_DEPUPD_GIT_KEYRING_FILENAME` | `--git-keyring-filename` (default `./private/bot.asc`) |
-| `BOT_DEPUPD_GIT_KEYRING_PASSPHRASE` | `--git-keyring-passphrase` |
-| `BOT_DEPUPD_PULLREQUEST_ENDPOINT` | `--pullrequest-endpoint` |
-| `BOT_DEPUPD_API_GITHUB_TOKEN` | `--github-token` |
+| `DEPUPD_GIT_URL` | `--git-url` |
+| `DEPUPD_GIT_USERNAME` | `--git-username` |
+| `DEPUPD_GIT_PASSWORD` | `--git-password` (or file `./private/passwd`) |
+| `DEPUPD_GIT_KEYRING_FILENAME` | `--git-keyring-filename` (default `./private/bot.asc`) |
+| `DEPUPD_GIT_KEYRING_PASSPHRASE` | `--git-keyring-passphrase` |
+| `DEPUPD_PULLREQUEST_ENDPOINT` | `--pullrequest-endpoint` |
+| `DEPUPD_API_GITHUB_TOKEN` | `--github-token` |
 
 ## License
 

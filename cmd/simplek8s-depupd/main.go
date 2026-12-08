@@ -50,7 +50,7 @@ func main() {
 		},
 		Action: func(cCtx *cli.Context) error {
 			if cCtx.String(flagGitUrl.Name) == "" {
-				return fmt.Errorf("git-url is required (flag or BOT_DEPUPD_GIT_URL)")
+				return fmt.Errorf("git-url is required (flag or DEPUPD_GIT_URL)")
 			}
 			cli.VersionPrinter(cCtx)
 			depupd.Update(depupd.ParamsUpdate{
