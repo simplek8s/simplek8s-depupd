@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/ProtonMail/go-crypto v1.5.2
-	github.com/go-git/go-git/v5 v5.19.2
+	github.com/go-git/go-git/v5 v5.19.4
 	github.com/hashicorp/go-version v1.9.0
 	github.com/simplek8s/simplek8s-init v0.0.0-20260928122820-39b4a17c1f12
 	github.com/sirupsen/logrus v1.10.2
