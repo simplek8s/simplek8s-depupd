@@ -3,7 +3,7 @@
 BUILD_DIR=./build
 BINARY_NAME=simplek8s-depupd
 REGISTRY ?= localhost/simplek8s
-VERSION:=$(shell date --utc +%s)-$(shell git describe --tags --first-parent --dirty --always)
+VERSION:=$(shell git describe --tags --first-parent --dirty --always)
 export VERSION
 LDFLAGS=-X main.Version=${VERSION} -extldflags=-static -w -s
 GO_SOURCE=$(shell find -type f -name '*.go')
