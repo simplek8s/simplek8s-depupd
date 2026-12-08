@@ -27,6 +27,21 @@ from the git-ignored `./private` directory:
 | `DEPUPD_PULLREQUEST_ENDPOINT` | `--pullrequest-endpoint` |
 | `DEPUPD_API_GITHUB_TOKEN` | `--github-token` |
 
+## Container image
+
+Pushing a `v*` tag runs the `Container image` GitHub Actions workflow
+(`.github/workflows/container.yml`): it tests the code and, on success,
+publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GHCR with the
+version, `major.minor` and `latest` tags:
+
+```
+ghcr.io/simplek8s/simplek8s-depupd:latest
+ghcr.io/simplek8s/simplek8s-depupd:<version>
+```
+
+The image can also be built and pushed locally with
+`make publish REGISTRY=<registry>/<namespace>`.
+
 ## License
 
 Licensed under the Apache License, Version 2.0, see [LICENSE](LICENSE).
